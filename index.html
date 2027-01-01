@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>MediCare Pro</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <!-- Firebase -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, doc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, addDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -35,7 +34,7 @@ await signOut(auth);
 // Exponer globalmente para uso en funciones JS clásico
 window._db = db;
 window._auth = auth;
-window._fs = { collection, doc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot, query, orderBy };
+window._fs = { collection, doc, getDocs, addDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, orderBy };
 window._signIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
 window._signOut = () => signOut(auth);
 
@@ -103,6 +102,8 @@ aside{width:224px;background:var(--sf);border-right:1px solid var(--bd);display:
 .tgb{background:var(--blb);color:var(--bl)}
 .tgg{background:var(--sf2);color:var(--mu);border:1px solid var(--bd)}
 main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+#genRx{flex:1;min-width:0}
+#genRx iframe{display:block;width:100%;height:100%;border:0}
 .mhdr{background:var(--sf);border-bottom:1px solid var(--bd);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .mtitle{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
 .msub{font-size:11px;color:var(--mu);margin-top:1px}
@@ -244,58 +245,6 @@ input[readonly]{background:var(--bg);color:var(--mu)}
 @media print{aside,header,.mhdr,.tabbar,.mact,.btn,.hb{display:none!important}.pane{display:block!important}.rxp{box-shadow:none;border:none}}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
-/* ── RxDigital Module ─────────────────────────────────────── */
-.rxd-wrap{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
-.rxd-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh)}
-.rxd-sh{padding:11px 15px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(15,76,117,.04),rgba(13,115,119,.04))}
-.rxd-si{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
-.rxd-si.bl{background:rgba(15,76,117,.1)}.rxd-si.tl{background:rgba(13,115,119,.1)}
-.rxd-st{font-family:'Playfair Display',serif;font-size:13px;font-weight:700}
-.rxd-ss{font-size:10px;color:var(--li);margin-top:1px}
-.rxd-body{padding:14px}
-.rxd-mc{display:flex;flex-direction:column;gap:11px}
-.rxd-med{background:var(--sf2);border:1.5px solid var(--bd);border-radius:var(--r2);overflow:hidden;transition:all .2s;animation:rxdIn .25s ease}
-@keyframes rxdIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
-.rxd-med:hover{border-color:rgba(15,76,117,.3);box-shadow:var(--sh)}
-.rxd-mh{padding:8px 12px;background:linear-gradient(135deg,rgba(15,76,117,.05),rgba(13,115,119,.05));border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
-.rxd-mnum{display:flex;align-items:center;gap:7px}
-.rxd-mbadge{width:20px;height:20px;background:var(--bl2);border-radius:50%;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.rxd-mname{font-size:12px;font-weight:500;color:var(--tx)}
-.rxd-mb{padding:12px}
-.rxd-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rxd-full{grid-column:1/-1}
-.rxd-ac{position:relative}
-.rxd-acinput{padding-right:30px!important}
-.rxd-acclear{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--li);cursor:pointer;font-size:12px;display:none;align-items:center;justify-content:center;width:16px;height:16px;line-height:1}
-.rxd-acclear.vis{display:flex}
-.rxd-acclear:hover{color:var(--re2)}
-.rxd-drop{position:absolute;top:calc(100% + 3px);left:0;right:0;background:#fff;border:1.5px solid var(--bl2);border-radius:var(--r);box-shadow:var(--sh2);z-index:600;max-height:190px;overflow-y:auto;display:none}
-.rxd-drop.open{display:block}
-.rxd-di{padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(226,232,240,.5);transition:background .1s}
-.rxd-di:last-child{border-bottom:none}
-.rxd-di:hover,.rxd-di.act{background:rgba(15,76,117,.06)}
-.rxd-dn{font-size:11px;font-weight:500;flex:1}
-.rxd-dn mark{background:rgba(27,108,168,.15);color:var(--bl2);font-weight:700;border-radius:2px;padding:0 1px}
-.rxd-dpill{font-size:9px;color:#0d7377;background:rgba(13,115,119,.08);padding:1px 6px;border-radius:8px;white-space:nowrap;flex-shrink:0}
-.rxd-nores{padding:10px;text-align:center;color:var(--li);font-size:11px}
-.rxd-nores span{display:block;font-weight:600;color:var(--bl2);margin-top:3px;font-size:10px}
-.rxd-dsel select{background:rgba(13,115,119,.04)!important;border-color:rgba(13,115,119,.4)!important;color:#0d7377!important;font-weight:500}
-.rxd-tp{background:linear-gradient(135deg,rgba(15,76,117,.04),rgba(13,115,119,.04));border:1.5px solid rgba(15,76,117,.15);border-radius:var(--r);padding:10px 12px;grid-column:1/-1;animation:rxdIn .2s ease}
-.rxd-tp-title{font-size:9px;font-weight:700;color:var(--bl2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
-.rxd-tgrid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
-.rxd-res{background:var(--bl2);border-radius:var(--r);padding:6px 9px;color:#fff;text-align:center;min-height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:80px}
-.rxd-rl{font-size:7px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
-.rxd-rv{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;color:#7dd3fc;line-height:1.2}
-.rxd-ru{font-size:7px;opacity:.65}
-.rxd-prev{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:11px;font-size:10px;color:var(--mu);line-height:1.7;min-height:90px;font-family:'DM Mono',monospace}
-.rxd-phl{border-bottom:2px solid var(--bl2);padding-bottom:6px;margin-bottom:6px}
-.rxd-pdr{font-size:11px;font-weight:700;color:var(--bl2)}
-.rxd-psp{font-size:9px;color:#0d7377}
-.rxd-empty{color:var(--bd2);font-style:italic;text-align:center;padding:12px 0;font-size:11px}
-.rxd-ghost{background:rgba(15,76,117,.06);color:var(--bl2);border:1.5px dashed rgba(15,76,117,.3);width:100%;padding:10px;border-radius:var(--r);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;margin-top:2px}
-.rxd-ghost:hover{background:rgba(15,76,117,.12);border-color:var(--bl2)}
-.rxd-alg{background:var(--reb);border:1px solid #f0c0c0;border-left:3px solid var(--re2);border-radius:var(--r);padding:7px 10px;font-size:11px;color:var(--re);margin-bottom:10px;display:none}
-.qty-grp{display:grid;grid-template-columns:1fr 1fr;gap:7px;grid-column:1/-1}
 /* ── Celular ──────────────────────────────────────────────── */
 .mnu,.mfondo{display:none}
 @media screen and (max-width:760px){
@@ -316,7 +265,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
   main{min-width:0}
   .mhdr{padding:12px 14px;flex-wrap:wrap;gap:8px}
   .mcont{padding:14px}
-  .g2,.g3,.rxd-wrap{grid-template-columns:minmax(0,1fr)!important}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)!important}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fr,.phdr,.spbar,.appt{flex-wrap:wrap}
   .fr .fg{flex:1 1 130px;min-width:0}
@@ -326,20 +275,15 @@ input[readonly]{background:var(--bg);color:var(--mu)}
   .tblw,.pane,.card{overflow-x:auto}
   .tblw .tbl{min-width:640px}
   .cg{grid-template-columns:repeat(7,minmax(0,1fr))}
-  label,.rxd-label{font-size:11px}
+  label{font-size:11px}
   input:not([type=checkbox]),select,textarea{font-size:16px!important;min-height:42px}
   .btn{min-height:40px;font-size:13px}
   .md,.md.w{width:96vw;max-width:96vw;max-height:92dvh}
   .mb{padding:14px}
   .mrw{flex-wrap:wrap}
-  #rxmeds .mrw input{flex:1 1 45%!important;min-width:0}
   #facitems .mrw .fd{flex:1 1 100%!important}
   #facitems .mrw .fq,#facitems .mrw .fp{flex:1 1 70px!important;width:auto!important}
   .brm{min-width:40px;min-height:40px}
-  .rxd-mgrid{grid-template-columns:minmax(0,1fr)}
-  .rxd-tgrid{grid-template-columns:1fr 1fr}
-  .rxd-body div[style*="1fr auto"]{grid-template-columns:minmax(0,1fr)!important}
-  #rxd-date{width:100%!important}
 }
 </style>
 </head>
@@ -376,7 +320,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <button class="hb" onclick="openMo('moCons')">+ Consulta</button>
     <button class="hb" onclick="openMo('moCita')">+ Cita</button>
     <button class="hb" onclick="fbLogout()" title="Cerrar sesión" style="margin-left:8px;">&#x23FB;</button>
-    <button class="hb" onclick="openMo('moRx')">Rx Receta</button>
+    <button class="hb" onclick="nuevaReceta()">Rx Receta</button>
     <button class="hb" onclick="openMo('moLab')">Lab</button>
     <button class="hb" onclick="openMo('moFac')">Factura</button>
   </div>
@@ -392,7 +336,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
   <button class="ni" onclick="go('pacs',this)"><span class="ic">&#128101;</span>Pacientes</button>
   <button class="ni" onclick="go('cons',this)"><span class="ic">&#129786;</span>Consultas</button>
   <button class="ni" onclick="go('rxs',this)"><span class="ic">&#128138;</span>Recetas</button>
-  <button class="ni" onclick="go('rxdigital',this)"><span class="ic">&#128221;</span>RxDigital</button>
+  <button class="ni" onclick="go('rxdigital',this)"><span class="ic">&#128221;</span>Nueva receta</button>
   <button class="ni" onclick="go('lab',this)"><span class="ic">&#128300;</span>Laboratorio <span class="nbg g" id="nb-lab">0</span></button>
   <button class="ni" onclick="go('fac',this)"><span class="ic">&#128176;</span>Facturacion</button>
   <button class="ni" onclick="go('est',this)"><span class="ic">&#128200;</span>Estadisticas</button>
@@ -403,6 +347,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
   <div class="plist" id="sideList"></div>
 </aside>
 <main id="main"></main>
+<section id="genRx" style="display:none" aria-label="Generador de recetas"></section>
 </div>
 
 <!-- MODAL PACIENTE -->
@@ -459,21 +404,6 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fg"><label>Estado</label><select id="ci-e"><option>Programada</option><option>Confirmada</option></select></div>
   </div>
   <div class="mf"><button class="btn bs" onclick="cancelMo('moCita')">Cancelar</button><button class="btn bp" onclick="saveCita()">Agendar</button></div>
-</div></div>
-
-<!-- MODAL RECETA -->
-<div class="mo" id="moRx"><div class="md w">
-  <div class="mh"><h3>Emitir Receta Medica</h3><button class="bcl" onclick="closeMo('moRx')">&#10005;</button></div>
-  <div class="mb">
-    <div class="fr"><div class="fg"><label>Paciente</label><select id="rx-p"></select></div><div class="fg"><label>Fecha</label><input type="date" id="rx-f"></div></div>
-    <div class="fg"><label>Diagnostico</label><input id="rx-dx" placeholder="Diagnostico o indicacion"></div>
-    <div style="margin-bottom:10px"><label style="display:block;margin-bottom:6px">Medicamentos</label>
-    <div id="rxmeds"><div class="mrw"><input placeholder="Medicamento" class="rn" style="flex:1.2"><input placeholder="Concentracion" class="rd" style="flex:.9"><input placeholder="Instruccion" class="ri" style="flex:1.3"><input placeholder="Dias" class="rdi" style="flex:.3;min-width:44px"><button class="brm" onclick="rmMed(this)">&#10005;</button></div></div>
-    <button class="btn bs btn-sm" style="margin-top:6px" onclick="addMed()">+ Agregar Medicamento</button></div>
-    <div class="fr"><div class="fg"><label>Indicaciones Generales</label><textarea id="rx-ind" placeholder="Dieta, reposo..." style="min-height:48px"></textarea></div><div class="fg"><label>Observaciones</label><textarea id="rx-obs" placeholder="Notas adicionales..." style="min-height:48px"></textarea></div></div>
-    <div class="fr"><div class="fg"><label>Valida Hasta</label><input type="date" id="rx-vd"></div><div class="fg"><label>N. Receta</label><input id="rx-num" readonly></div></div>
-  </div>
-  <div class="mf"><button class="btn bs" onclick="cancelMo('moRx')">Cancelar</button><button class="btn bp" onclick="saveRx()">Emitir Receta</button></div>
 </div></div>
 
 <!-- MODAL LAB -->
@@ -625,8 +555,7 @@ function limpiarMo(id){
     else if(e.type==='checkbox')e.checked=e.defaultChecked;
     else e.value=e.defaultValue;
   });
-  ['nc-f','ci-f','rx-f','lb-f','fc-f'].forEach(function(x){var e=ge(x);if(e&&m.contains(e))e.value=TODAY;});
-  if(id==='moRx'){var vd=new Date();vd.setDate(vd.getDate()+30);ge('rx-vd').value=isoLocal(vd);ge('rx-num').value='Se asigna al guardar';}
+  ['nc-f','ci-f','lb-f','fc-f'].forEach(function(x){var e=ge(x);if(e&&m.contains(e))e.value=TODAY;});
   if(id==='moFac')calcFac();
 }
 function cancelMo(id){limpiarMo(id);closeMo(id);}
@@ -638,7 +567,7 @@ document.addEventListener('click',function(ev){if(ev.target.classList.contains('
 function fillSel(){
   var h=PACS.map(function(p){return '<option value="'+p.id+'">'+xe(p.n)+' '+xe(p.a)+'</option>';}).join('');
   h='<option value="">-- Seleccione paciente --</option>'+h;
-  ['nc-p','ci-p','rx-p','lb-p','fc-p'].forEach(function(id){var e=ge(id);if(e){var v=e.value;e.innerHTML=h;e.value=v;if(e.selectedIndex<0)e.selectedIndex=0;}});
+  ['nc-p','ci-p','lb-p','fc-p'].forEach(function(id){var e=ge(id);if(e){var v=e.value;e.innerHTML=h;e.value=v;if(e.selectedIndex<0)e.selectedIndex=0;}});
 }
 
 /* BADGES */
@@ -678,10 +607,10 @@ function go(mod,btn){
   curMod=mod;
   document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on');});
   if(btn)btn.classList.add('on');
-  var map={dash:rDash,agenda:rAgenda,pacs:rPacs,cons:rCons,rxs:rRxs,lab:rLab,fac:rFac,est:rEst,cfg:rCfg,rxdigital:rRxDigital,admin:rAdmin};
+  var map={dash:rDash,agenda:rAgenda,pacs:rPacs,cons:rCons,rxs:rRxs,lab:rLab,fac:rFac,est:rEst,cfg:rCfg,rxdigital:rGenRecetas,admin:rAdmin};
   if(map[mod])map[mod]();
 }
-function setMain(h){sh('main',h);}
+function setMain(h){ge('genRx').style.display='none';ge('main').style.display='';sh('main',h);}
 
 /* TABS */
 function swTab(tid,pid,btn){
@@ -1138,7 +1067,7 @@ function showPac(id){
   var res='<div class="g2" style="margin-bottom:13px"><div class="card"><div class="ct">Antecedentes</div><p style="font-size:11px;line-height:1.7">'+xe(p.ant||'Sin antecedentes.')+(p.antf?'<br><em style="color:var(--mu)">Familiares: '+xe(p.antf)+'</em>':'')+'</p></div><div class="card"><div class="ct">Ultimos Signos Vitales</div>'+(pc.length>0?vitBox(pc[0]):'<p style="font-size:11px;color:var(--mu)">Sin registros.</p>')+'</div></div><div class="card"><div class="ct">Historial Clinico</div><div class="tl">'+tl+'</div></div>';
   var cu=window._currentUser;
   var cPane='<div style="text-align:right;margin-bottom:9px"><button class="btn bp btn-sm" onclick="openConsFor('+p.id+')">+ Nueva</button></div>'+(pc.length===0?'<div class="empty"><div class="eic">&#129786;</div><h3>Sin consultas</h3></div>':pc.map(function(c){var isOwn=cu&&c.createdBy===cu.uid;var autor=c.createdByName?'<span style="font-size:10px;color:var(--mu);margin-left:6px">&#128100; '+xe(c.createdByName)+'</span>':'';var delBtn=(isOwn&&dentro24h(c.createdAt))?'<button class="btn bs btn-xs" style="float:right" onclick="delCons('+c.id+')">&#128465;</button>':'';return '<div class="card" style="margin-bottom:11px"><div class="ct">'+fD(c.f)+' - '+xe(c.t)+' <span class="tag tg">'+xe(c.dx.split(' ')[0])+'</span>'+autor+delBtn+'</div><div class="g2" style="margin-bottom:8px"><div><label>Motivo</label><p style="font-size:11px">'+xe(c.m)+'</p></div><div><label>Diagnostico</label><p style="font-size:11px">'+xe(c.dx)+'</p></div></div>'+vitBox(c)+(c.an?'<div style="margin-top:7px"><label>Anamnesis</label><p style="font-size:11px;line-height:1.5">'+xe(c.an)+'</p></div>':'')+(c.ex?'<div style="margin-top:5px"><label>Examen Fisico</label><p style="font-size:11px;line-height:1.5">'+xe(c.ex)+'</p></div>':'')+(c.pl?'<div style="margin-top:5px"><label>Plan</label><p style="font-size:11px;line-height:1.5">'+xe(c.pl)+'</p></div>':'')+'</div>';}).join(''));
-  var rPane='<div style="text-align:right;margin-bottom:9px"><button class="btn bp btn-sm" onclick="openRxFor('+p.id+')">+ Nueva Receta</button></div>'+(pr.length===0?'<div class="empty"><div class="eic">&#128138;</div><h3>Sin recetas</h3></div>':pr.map(function(r){var isOwn=cu&&r.createdBy===cu.uid;var autor=r.createdByName?'<div style="font-size:10px;color:var(--mu);margin-bottom:6px">&#128100; Emitida por: <strong>'+xe(r.createdByName)+'</strong>'+(isOwn&&dentro24h(r.createdAt)?'<button class="btn bs btn-xs" style="float:right" onclick="delRx('+r.id+')">&#128465;</button>':'')+'</div>':'';return autor+rxPaper(r,p);}).join('')+'<button class="btn bs btn-sm" onclick="window.print()">Imprimir</button>');
+  var rPane='<div style="text-align:right;margin-bottom:9px"><button class="btn bp btn-sm" onclick="openRxFor('+p.id+')">+ Nueva Receta</button></div>'+(pr.length===0?'<div class="empty"><div class="eic">&#128138;</div><h3>Sin recetas</h3></div>':pr.map(function(r){var isOwn=cu&&r.createdBy===cu.uid;var autor=r.createdByName?'<div style="font-size:10px;color:var(--mu);margin-bottom:6px">&#128100; Emitida por: <strong>'+xe(r.createdByName)+'</strong>'+(isOwn&&dentro24h(r.createdAt)?'<button class="btn bs btn-xs" style="float:right" onclick="delRx('+r.id+')">&#128465;</button>':'')+'</div>':'';return r.gen?rxGen(r):autor+rxPaper(r,p);}).join('')+(pr.some(function(r){return !r.gen;})?'<button class="btn bs btn-sm" onclick="window.print()">Imprimir</button>':''));
   var lPane='<div style="text-align:right;margin-bottom:9px"><button class="btn bg-btn btn-sm" onclick="openLabFor('+p.id+')">+ Solicitar</button></div>'+(pl.length===0?'<div class="empty"><div class="eic">&#128300;</div><h3>Sin examenes</h3></div>':pl.map(function(l){var sc=l.est==='Resultado Disponible'?'tg':l.est==='En Proceso'?'tgo':'tgb';var isOwn=cu&&l.createdBy===cu.uid;var autor=l.createdByName?'<span style="font-size:10px;color:var(--mu);margin-left:6px">&#128100; '+xe(l.createdByName)+'</span>':'';var delBtn=(isOwn&&dentro24h(l.createdAt))?'<button class="btn bs btn-xs" style="float:right" onclick="delLab('+l.id+')">&#128465;</button>':'';return '<div class="card" style="margin-bottom:9px"><div class="ct">'+xe(l.t)+' - '+fD(l.f)+' <span class="tag '+sc+'">'+xe(l.est)+'</span>'+autor+delBtn+'</div>'+(l.ind?'<p style="font-size:10px;color:var(--mu);margin-bottom:6px">'+xe(l.ind)+'</p>':'')+(l.res?'<div style="background:var(--sf2);border:1px solid var(--bd);border-radius:3px;padding:7px;font-family:DM Mono,monospace;font-size:10px;margin-bottom:6px">'+xe(l.res)+'</div>':'')+(l.int?'<div class="alert ai">'+xe(l.int)+'</div>':'')+'</div>';}).join(''));
   var ciPane='<div style="text-align:right;margin-bottom:9px"><button class="btn bs btn-sm" onclick="openCitaFor('+p.id+')">+ Agendar</button></div>'+(pci.length===0?'<div class="empty"><div class="eic">&#128197;</div><h3>Sin citas</h3></div>':pci.map(citaCard).join(''));
   var dPane='<div class="card"><div class="ct">Informacion Personal</div><div class="g3"><div class="fg"><label>Nombre</label><input value="'+xe(p.n)+'" readonly></div><div class="fg"><label>Apellido</label><input value="'+xe(p.a)+'" readonly></div><div class="fg"><label>Cedula</label><input value="'+xe(p.ced)+'" readonly></div><div class="fg"><label>Fecha Nac.</label><input value="'+xe(p.dob)+'" readonly></div><div class="fg"><label>Sexo</label><input value="'+xe(p.sex)+'" readonly></div><div class="fg"><label>Tipo Sangre</label><input value="'+xe(p.sg||'--')+'" readonly></div><div class="fg"><label>Telefono</label><input value="'+xe(p.tel)+'" readonly></div><div class="fg"><label>Email</label><input value="'+xe(p.em||'--')+'" readonly></div><div class="fg"><label>Seguro</label><input value="'+xe(p.seg||'--')+'" readonly></div></div><div class="fg"><label>Direccion</label><input value="'+xe(p.dir||'--')+'" readonly></div><div class="fg"><label>Emergencia</label><input value="'+xe(p.emg||'--')+'" readonly></div><div class="g2"><div class="fg"><label>Alergias</label><textarea readonly style="background:var(--bg)">'+xe(p.alg||'--')+'</textarea></div><div class="fg"><label>Antecedentes</label><textarea readonly style="background:var(--bg)">'+xe(p.ant||'--')+'</textarea></div></div><div class="fg"><label>Antecedentes Familiares</label><textarea readonly style="background:var(--bg)">'+xe(p.antf||'--')+'</textarea></div></div>';
@@ -1172,7 +1101,7 @@ function filtCons(){
 /* RECETAS */
 function rRxs(){
   var list=RXS.slice().sort(function(a,b){return b.f.localeCompare(a.f);});
-  setMain('<div class="mhdr"><div><div class="mtitle">Recetas Medicas</div><div class="msub">'+RXS.length+' emitidas</div></div><div class="mact"><button class="btn bp" onclick="openMo(\'moRx\')">Rx Nueva Receta</button></div></div><div class="mcont"><div class="tblw"><table class="tbl"><thead><tr><th>N. Receta</th><th>Fecha</th><th>Paciente</th><th>Diagnostico</th><th>Medicamentos</th><th>Valida</th><th></th></tr></thead><tbody>'+list.map(function(r){var p=pat(r.pid);return '<tr><td style="font-family:DM Mono,monospace;font-size:10px;font-weight:600;color:var(--gr)">'+xe(r.num)+'</td><td style="font-size:10px">'+fD(r.f)+'</td><td style="font-weight:600;font-size:11px">'+(p?xe(p.n)+' '+xe(p.a):'--')+'</td><td style="font-size:10px">'+xe(r.dx)+'</td><td style="font-size:10px">'+r.meds.map(function(m){return xe(m.n);}).join(', ')+'</td><td style="font-size:10px">'+(r.vd?fD(r.vd):'--')+'</td><td><button class="btn bs btn-xs" onclick="showPac('+r.pid+')">Ver</button></td></tr>';}).join('')+'</tbody></table></div></div>');
+  setMain('<div class="mhdr"><div><div class="mtitle">Recetas Medicas</div><div class="msub">'+RXS.length+' emitidas</div></div><div class="mact"><button class="btn bp" onclick="nuevaReceta()">Rx Nueva Receta</button></div></div><div class="mcont"><div class="tblw"><table class="tbl"><thead><tr><th>N. Receta</th><th>Fecha</th><th>Paciente</th><th>Diagnostico</th><th>Medicamentos</th><th>Valida</th><th></th></tr></thead><tbody>'+list.map(function(r){var p=pat(r.pid);return '<tr><td style="font-family:DM Mono,monospace;font-size:10px;font-weight:600;color:var(--gr)">'+xe(r.num)+(r.gen&&r.gen.anulada?' <span class="tag tgr">ANULADA</span>':'')+'</td><td style="font-size:10px">'+fD(r.f)+'</td><td style="font-weight:600;font-size:11px">'+(p?xe(p.n)+' '+xe(p.a):'--')+'</td><td style="font-size:10px">'+xe(r.dx)+'</td><td style="font-size:10px">'+r.meds.map(function(m){return xe(m.n);}).join(', ')+'</td><td style="font-size:10px">'+(r.vd?fD(r.vd):'--')+'</td><td><button class="btn bs btn-xs" onclick="showPac('+r.pid+')">Ver</button></td></tr>';}).join('')+'</tbody></table></div></div>');
 }
 
 /* LABORATORIO */
@@ -1412,7 +1341,7 @@ function savePac(){
     fillSel();renderSide();
     if(curMod==='pacs')rPacs();
     else if(curMod==='dash')rDash();
-    else if(curMod==='rxdigital')rxdPacientes();
+    genPacientes();
     toast('Paciente registrado');
   });
 }
@@ -1443,21 +1372,6 @@ function saveCita(){
     else if(curMod==='dash')rDash();
     toast('Cita agendada');
   });
-}
-function saveRx(){
-  var pid=parseInt(gv('rx-p'));
-  if(!pid){toast('Seleccione un paciente','err');return;}
-  var meds=[];
-  document.querySelectorAll('#rxmeds .mrw').forEach(function(row){var n=row.querySelector('.rn').value.trim();if(n)meds.push({n:n,d:row.querySelector('.rd').value,i:row.querySelector('.ri').value,di:row.querySelector('.rdi').value});});
-  if(!meds.length){toast('Agregue al menos un medicamento','err');return;}
-  var cu=window._currentUser;
-  var obj={id:Date.now(),pid:pid,f:gv('rx-f')||TODAY,num:'',dx:gv('rx-dx')||'--',meds:meds,ind:gv('rx-ind'),obs:gv('rx-obs'),vd:gv('rx-vd'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  guardarNuevo('recetas',obj,'moRx',function(){
-    RXS.push(obj);
-    if(curMod==='pacs'&&selPac&&selPac.id===pid)showPac(pid);
-    else if(curMod==='rxs')rRxs();
-    toast('Receta emitida: '+obj.num);
-  },'RX');
 }
 function saveLab(){
   var pid=parseInt(gv('lb-p'));
@@ -1501,8 +1415,6 @@ function saveFac(){
 }
 
 /* MED/FAC ROWS */
-function addMed(){var r=document.createElement('div');r.className='mrw';r.innerHTML='<input placeholder="Medicamento" class="rn" style="flex:1.2"><input placeholder="Concentracion" class="rd" style="flex:.9"><input placeholder="Instruccion" class="ri" style="flex:1.3"><input placeholder="Dias" class="rdi" style="flex:.3;min-width:44px"><button class="brm" onclick="rmMed(this)">&#10005;</button>';ge('rxmeds').appendChild(r);}
-function rmMed(btn){if(document.querySelectorAll('#rxmeds .mrw').length>1)btn.parentElement.remove();}
 function addFac(){var r=document.createElement('div');r.className='mrw';r.innerHTML='<input placeholder="Servicio" class="fd" style="flex:2"><input type="number" class="fq" value="1" style="flex:0;width:36px;min-width:36px;text-align:center" oninput="calcFac()"><input type="number" class="fp" placeholder="0.00" style="flex:0;width:68px;min-width:68px;text-align:right" oninput="calcFac()"><div style="display:flex;align-items:center;justify-content:center;min-width:36px"><input type="checkbox" class="fex" onchange="calcFac()" style="width:auto;background:none;border:none;padding:0" title="Exento de ITBMS"></div><button class="brm" onclick="rmFac(this)">&#10005;</button>';ge('facitems').appendChild(r);}
 function rmFac(btn){if(document.querySelectorAll('#facitems .mrw').length>1){btn.parentElement.remove();calcFac();}}
 function calcFac(){
@@ -1526,647 +1438,90 @@ function calcFac(){
 
 /* SHORTCUTS */
 function openConsFor(pid){abrirPara('moCons','nc-p',pid);}
-function openRxFor(pid){selPac=pat(pid);renderSide();go('rxdigital',document.querySelector('.ni[onclick*="rxdigital"]'));}
+function openRxFor(pid){nuevaReceta(pid);}
 function openLabFor(pid){abrirPara('moLab','lb-p',pid);}
 function openCitaFor(pid){abrirPara('moCita','ci-p',pid);}
 
-/* ═══════════════════════════════════════════════════════
-   RxDIGITAL MODULE — Generador de Recetas con PDF
-   ═══════════════════════════════════════════════════════ */
-var RXD = {meds:[], ctr:0, pid:null};
-
-var RXD_PRES = ['','Tabletas','Capsulas','Jarabe','Ampollas','Crema','Gotas','Parche','Supositorio','Polvo','Aerosol','Vaginal','Otro'];
-
-var RXD_FREQ = [
-  {v:'',l:'-- Frecuencia --'},
-  {v:'1',l:'1 vez al dia'},
-  {v:'2',l:'2 veces al dia (c/12h)'},
-  {v:'3',l:'3 veces al dia (c/8h)'},
-  {v:'4',l:'4 veces al dia (c/6h)'},
-  {v:'6',l:'6 veces al dia (c/4h)'},
-  {v:'0.5',l:'1 vez cada 2 dias'},
-  {v:'0.33',l:'1 vez cada 3 dias'},
-  {v:'0.14',l:'1 vez por semana'}
-];
-
-var RXD_FREQ_LABELS = {'1':'1 vez/dia','2':'c/12h','3':'c/8h','4':'c/6h','6':'c/4h','0.5':'c/2 dias','0.33':'c/3 dias','0.14':'semanal'};
-
-/* Route */
-function rRxDigital(){
+/* ═══════════ GENERADOR DE RECETAS (recetas.html) ═══════════
+   Se abre en un marco que no se destruye al cambiar de modulo, para no perder
+   la receta a medio hacer. Los dos lados solo se hablan por mpRecetas y GEN. */
+var GEN=null,genPid=null;
+function rGenRecetas(){
   curMod='rxdigital';
-  var pid=selPac?selPac.id:null;
-  if(RXD.pid!==pid)rxdVaciar();
-  RXD.pid=pid;
-  rxdRender();
+  ge('main').style.display='none';
+  var s=ge('genRx');s.style.display='block';
+  if(!s.firstChild)s.innerHTML='<iframe src="recetas.html" title="Generador de recetas" allow="microphone"></iframe>';
 }
-/* Una receta pertenece a un solo paciente: al cambiarlo se empieza de cero */
-function rxdVaciar(){RXD.meds=[];RXD.ctr=0;}
-function rxdOpciones(){
-  return '<option value="">-- Seleccione paciente --</option>'+PACS.map(function(px){
-    return '<option value="'+px.id+'"'+(px.id===RXD.pid?' selected':'')+'>'+xe(px.n)+' '+xe(px.a)+'</option>';
-  }).join('');
+/* Con pid, abre la receta de ese paciente; sin pid, deja el generador como estaba */
+function nuevaReceta(pid){
+  go('rxdigital',document.querySelector('.ni[onclick*="rxdigital"]'));
+  if(!pid)return;
+  if(!GEN){genPid=pid;return;}
+  if(GEN.cambiarPaciente(pid)){selPac=pat(pid);renderSide();}
 }
-function rxdPacientes(){var e=ge('rxd-pac');if(e)e.innerHTML=rxdOpciones();}
-
-function rxdRender(){
-  var p = RXD.pid ? pat(RXD.pid) : null;
-  var algWarn = p && p.alg && p.alg !== 'Ninguna conocida'
-    ? '<div class="rxd-alg" id="rxd-alg-warn" style="display:block">&#9888; <strong>ALERGIAS:</strong> '+xe(p.alg)+'</div>' : '';
-
-  var pacOptions = rxdOpciones();
-
-  setMain(
-    '<div class="mhdr"><div><div class="mtitle">RxDigital — Generador de Recetas</div>'
-    +'<div class="msub">Recetas profesionales con PDF imprimible y base de medicamentos oficial</div></div>'
-    +'<div class="mact"><button class="btn bp" onclick="rxdGeneratePDF()">&#128462; Generar PDF</button>'
-    +'<button class="btn bs" onclick="rxdClear()">&#8635; Limpiar</button></div></div>'
-    +'<div class="mcont"><div class="rxd-wrap">'
-
-    /* LEFT COLUMN */
-    +'<div style="display:flex;flex-direction:column;gap:14px">'
-
-    /* Patient selector */
-    +'<div class="rxd-card"><div class="rxd-sh"><div class="rxd-si bl">&#128100;</div>'
-    +'<div><div class="rxd-st">Paciente</div><div class="rxd-ss">Seleccione el paciente para la receta</div></div></div>'
-    +'<div class="rxd-body">'+algWarn
-    +'<div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end">'
-    +'<div class="rxd-fg"><label class="rxd-label">Paciente</label>'
-    +'<select id="rxd-pac" style="font-size:11px" onchange="rxdSetPac(parseInt(this.value)||null)">'+pacOptions+'</select></div>'
-    +'<div class="rxd-fg"><label class="rxd-label">Fecha</label>'
-    +'<input type="date" id="rxd-date" style="font-size:11px;width:140px"></div>'
-    +'</div>'
-    +(p?'<div style="margin-top:9px;background:var(--sf2);border-radius:var(--r);padding:8px 10px;font-size:11px;color:var(--mu)">'
-      +'<strong style="color:var(--tx)">'+xe(p.n)+' '+xe(p.a)+'</strong>'
-      +' &bull; '+xe(p.ced)+' &bull; '+age(p.dob)+' anos &bull; '+xe(p.sex)
-      +(p.sg?' &bull; '+xe(p.sg):'')+'</div>':'')
-    +'</div></div>'
-
-    /* Diagnostico */
-    +'<div class="rxd-card"><div class="rxd-sh"><div class="rxd-si tl">&#128203;</div>'
-    +'<div><div class="rxd-st">Diagnostico</div><div class="rxd-ss">Indicacion clinica para la prescripcion</div></div></div>'
-    +'<div class="rxd-body">'
-    +'<div class="rxd-fg"><label class="rxd-label">Diagnostico / Indicacion</label>'
-    +'<input type="text" id="rxd-dx" placeholder="Ej: I10 - Hipertension esencial" style="font-size:11px" oninput="rxdUpdatePreview()"></div>'
-    +'</div></div>'
-
-    /* Medications */
-    +'<div class="rxd-card"><div class="rxd-sh"><div class="rxd-si tl">&#128138;</div>'
-    +'<div><div class="rxd-st">Medicamentos <span id="rxd-count" style="display:none;background:var(--bl2);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:6px">0</span></div>'
-    +'<div class="rxd-ss">Agregue los medicamentos prescritos</div></div></div>'
-    +'<div class="rxd-body">'
-    +'<div class="rxd-mc" id="rxdMedList"></div>'
-    +'<div id="rxd-nomeds" style="text-align:center;padding:18px 0;color:var(--li);font-size:12px"><div style="font-size:28px;margin-bottom:6px">&#128138;</div>Sin medicamentos agregados</div>'
-    +'<button class="rxd-ghost" style="margin-top:10px" onclick="rxdAddMed()">&#43; Agregar Medicamento</button>'
-    +'</div></div>'
-    +'</div>' /* end left col */
-
-    /* RIGHT SIDEBAR */
-    +'<div style="display:flex;flex-direction:column;gap:14px">'
-
-    /* Doctor info */
-    +'<div class="rxd-card"><div class="rxd-sh"><div class="rxd-si bl">&#129786;</div>'
-    +'<div><div class="rxd-st">Medico Prescriptor</div><div class="rxd-ss">Tomado de Configuracion</div></div></div>'
-    +'<div class="rxd-body" style="font-size:11px">'
-    +'<div style="font-weight:700;color:var(--bl2);font-size:12px;margin-bottom:3px">'+xe(CFG.doc)+'</div>'
-    +'<div style="color:var(--gr);font-size:10px;margin-bottom:4px">'+xe(CFG.esp)+'</div>'
-    +'<div style="color:var(--mu)">'+xe(CFG.mp)+' &bull; '+xe(CFG.cli)+'</div>'
-    +'<div style="color:var(--mu)">'+xe(CFG.dir)+'</div>'
-    +'<div style="color:var(--mu)">Tel: '+xe(CFG.tel)+'</div>'
-    +'<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:10px;color:var(--li)">Para cambiar, vaya a Configuracion</div>'
-    +'</div></div>'
-
-    /* Preview */
-    +'<div class="rxd-card"><div class="rxd-sh"><div class="rxd-si tl">&#128203;</div>'
-    +'<div><div class="rxd-st">Vista Previa</div><div class="rxd-ss">Resumen de la receta</div></div></div>'
-    +'<div class="rxd-body"><div class="rxd-prev" id="rxd-prev"><div class="rxd-empty">Complete el formulario...</div></div></div></div>'
-
-    /* Actions */
-    +'<div class="rxd-card"><div class="rxd-body">'
-    +'<div style="display:flex;flex-direction:column;gap:7px">'
-    +'<button class="btn bp btn-sm" style="width:100%;padding:10px;font-size:12px" onclick="rxdGeneratePDF()">&#128462; Generar PDF</button>'
-    +'<button class="btn bs btn-sm" style="width:100%" onclick="rxdClear()">&#8635; Limpiar formulario</button>'
-    +'</div>'
-    +'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:10px;color:var(--li);text-align:center;line-height:1.5">'
-    +'El PDF incluye espacio para firma y sello del medico</div>'
-    +'</div></div>'
-
-    +'</div>' /* end sidebar */
-    +'</div></div>' /* end rxd-wrap, mcont */
-  );
-
-  /* Init date */
-  var dd=ge('rxd-date'); if(dd&&!dd.value) dd.value=TODAY;
-  rxdRenderMeds();
-  rxdUpdatePreview();
+function genPacientes(){if(GEN)GEN.poblarPacientes();}
+function genClave(){return 'mprx_'+(window._currentUser?window._currentUser.uid:'')+'_rx_cola_v1';}
+function genPendientes(){
+  if(GEN)return GEN.pendientes()+(GEN.sinGuardar()?1:0);
+  try{return JSON.parse(localStorage.getItem(genClave())||'[]').length;}catch(e){return 0;}
 }
-
-function rxdSetPac(id){
-  if(id===RXD.pid)return;
-  if(RXD.meds.length&&!confirm('Al cambiar de paciente se vaciara la receta actual. Continuar?')){rxdPacientes();return;}
-  rxdVaciar();
-  RXD.pid=id; selPac=pat(id)||null; renderSide(); rxdRender();
+function genCerrar(){GEN=null;genPid=null;sh('genRx','');ge('genRx').style.display='none';ge('main').style.display='';}
+function conLimite(promesa){
+  var t;
+  return Promise.race([promesa,new Promise(function(_,mal){t=setTimeout(function(){mal(new Error('sin respuesta del servidor'));},15000);})])
+    .finally(function(){clearTimeout(t);});
 }
-
-/* ── Drug DB (subset, sorted) ── */
-var DRUG_DB = [
-  {n:'Aciclovir',p:'Capsulas',d:['400mg'],v:'V.O'},
-  {n:'Acido Acetilsalicilico',p:'Tabletas',d:['75-100 mg'],v:'V.O'},
-  {n:'Acido Folico',p:'Tabletas',d:['5 mg'],v:'V.O'},
-  {n:'Albendazol',p:'Tabletas',d:['400 mg'],v:'V.O'},
-  {n:'Albendazol',p:'Jarabe',d:['40mg/ml'],v:'V.O'},
-  {n:'Alopurinol',p:'Tabletas',d:['300mg'],v:'V.O'},
-  {n:'Alprazolam',p:'Tabletas',d:['0.25 mg','0.5 mg'],v:'V.O'},
-  {n:'Amitriptilina',p:'Capsulas',d:['10mg','25mg'],v:'V.O'},
-  {n:'Amlodipina',p:'Tabletas',d:['5mg'],v:'V.O'},
-  {n:'Amoxicilina',p:'Capsulas',d:['500mg'],v:'V.O'},
-  {n:'Amoxicilina',p:'Jarabe',d:['250mg/5ml'],v:'V.O'},
-  {n:'Amoxicilina + Ac. Clavulanico',p:'Tabletas',d:['500mg + 125mg'],v:'V.O'},
-  {n:'Amoxicilina + Ac. Clavulanico',p:'Jarabe',d:['400mg + 57mg/5ml'],v:'V.O'},
-  {n:'Atenolol',p:'Tabletas',d:['100mg'],v:'V.O'},
-  {n:'Atorvastatina',p:'Tabletas',d:['10mg','20mg','40mg','80mg'],v:'V.O'},
-  {n:'Azitromicina',p:'Capsulas',d:['500 mg'],v:'V.O'},
-  {n:'Azitromicina',p:'Jarabe',d:['200mg/5ml'],v:'V.O'},
-  {n:'Beclometasona',p:'Aerosol',d:['50mcg/inhalacion'],v:'Inhalado'},
-  {n:'Carbamazepina',p:'Tabletas',d:['200mg'],v:'V.O'},
-  {n:'Carbamazepina',p:'Jarabe',d:['100mg/5ml'],v:'V.O'},
-  {n:'Carvedilol',p:'Tabletas',d:['6.25mg','12.5mg','25mg'],v:'V.O'},
-  {n:'Cefalexina',p:'Capsulas',d:['500mg'],v:'V.O'},
-  {n:'Cefalexina',p:'Jarabe',d:['250mg/5ml'],v:'V.O'},
-  {n:'Ciprofloxacina',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Claritromicina',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Clindamicina',p:'Capsulas',d:['300mg'],v:'V.O'},
-  {n:'Clonazepam',p:'Tabletas',d:['2mg'],v:'V.O'},
-  {n:'Clopidogrel',p:'Tabletas',d:['75mg'],v:'V.O'},
-  {n:'Clorfeniramina',p:'Tabletas',d:['4mg'],v:'V.O'},
-  {n:'Dexametasona',p:'Tabletas',d:['4mg'],v:'V.O'},
-  {n:'Dexametasona',p:'Ampollas',d:['4mg/ml'],v:'I.M./I.V'},
-  {n:'Dextrometorfano',p:'Jarabe',d:['10mg/5ml'],v:'V.O'},
-  {n:'Diazepam',p:'Tabletas',d:['5mg'],v:'V.O'},
-  {n:'Diclofenaco',p:'Tabletas',d:['50mg'],v:'V.O'},
-  {n:'Diclofenaco',p:'Ampollas',d:['75mg/3ml'],v:'I.M'},
-  {n:'Digoxina',p:'Tabletas',d:['0.25mg'],v:'V.O'},
-  {n:'Diltiazem',p:'Tabletas',d:['60mg'],v:'V.O'},
-  {n:'Doxiciclina',p:'Capsulas',d:['100mg'],v:'V.O'},
-  {n:'Enalapril',p:'Tabletas',d:['10mg','20mg'],v:'V.O'},
-  {n:'Eritromicina',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Espironolactona',p:'Tabletas',d:['25mg'],v:'V.O'},
-  {n:'Fenobarbital',p:'Tabletas',d:['32mg','64mg'],v:'V.O'},
-  {n:'Fluconazol',p:'Capsulas',d:['150mg','200mg'],v:'V.O'},
-  {n:'Fluoxetina',p:'Capsulas',d:['20mg'],v:'V.O'},
-  {n:'Furosemida',p:'Tabletas',d:['40mg'],v:'V.O'},
-  {n:'Gabapentina',p:'Capsulas',d:['300mg'],v:'V.O'},
-  {n:'Gentamicina',p:'Ampollas',d:['40mg/ml'],v:'I.M./I.V'},
-  {n:'Glibenclamida',p:'Tabletas',d:['5mg'],v:'V.O'},
-  {n:'Gliclazida',p:'Tabletas',d:['80mg'],v:'V.O'},
-  {n:'Haloperidol',p:'Tabletas',d:['5mg'],v:'V.O'},
-  {n:'Hidroclorotiazida',p:'Tabletas',d:['25mg'],v:'V.O'},
-  {n:'Hidrocortisona',p:'Crema',d:['1%','2.5%'],v:'Topica'},
-  {n:'Hidroxicina',p:'Capsulas',d:['25mg'],v:'V.O'},
-  {n:'Ibuprofeno',p:'Tabletas',d:['400mg','600mg'],v:'V.O'},
-  {n:'Ibuprofeno',p:'Jarabe',d:['100mg/5ml','200mg/5ml'],v:'V.O'},
-  {n:'Indapamida',p:'Tabletas',d:['1.5mg'],v:'V.O'},
-  {n:'Insulina Glargina',p:'Ampollas',d:['100UI/ml'],v:'S.C'},
-  {n:'Insulina NPH',p:'Ampollas',d:['100UI/ml'],v:'S.C'},
-  {n:'Insulina Regular',p:'Ampollas',d:['100UI/ml'],v:'S.C./I.V'},
-  {n:'Ipratropio',p:'Aerosol',d:['20mcg/inhalacion'],v:'Inhalado'},
-  {n:'Isoniazida',p:'Tabletas',d:['100mg'],v:'V.O'},
-  {n:'Ivermectina',p:'Tabletas',d:['6mg'],v:'V.O'},
-  {n:'Ketoconazol',p:'Crema',d:['2%'],v:'Topica'},
-  {n:'Lactulosa',p:'Jarabe',d:['667mg/ml'],v:'V.O'},
-  {n:'Lamotrigina',p:'Tabletas',d:['100mg'],v:'V.O'},
-  {n:'Levofloxacina',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Levotiroxina',p:'Tabletas',d:['0.05mg','0.1mg','0.15mg'],v:'V.O'},
-  {n:'Lisinopril',p:'Tabletas',d:['10mg','20mg'],v:'V.O'},
-  {n:'Litio carbonato',p:'Capsulas',d:['300mg'],v:'V.O'},
-  {n:'Loperamida',p:'Capsulas',d:['2mg'],v:'V.O'},
-  {n:'Loratadina',p:'Tabletas',d:['10mg'],v:'V.O'},
-  {n:'Losartan',p:'Tabletas',d:['50mg','100mg'],v:'V.O'},
-  {n:'Mebendazol',p:'Tabletas',d:['100mg'],v:'V.O'},
-  {n:'Metformina',p:'Tabletas',d:['500mg','850mg','1000mg'],v:'V.O'},
-  {n:'Metoclopramida',p:'Ampollas',d:['10mg/2ml'],v:'I.M./I.V'},
-  {n:'Metronidazol',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Metronidazol',p:'Jarabe',d:['125mg/5ml'],v:'V.O'},
-  {n:'Montelukast',p:'Tabletas',d:['4mg','5mg','10mg'],v:'V.O'},
-  {n:'Naproxeno',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Nitrofurantoina',p:'Capsulas',d:['100mg'],v:'V.O'},
-  {n:'Olanzapina',p:'Tabletas',d:['5mg','10mg'],v:'V.O'},
-  {n:'Omeprazol',p:'Capsulas',d:['20mg'],v:'V.O'},
-  {n:'Paracetamol',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Paracetamol',p:'Jarabe',d:['120mg/5ml','160mg/5ml'],v:'V.O'},
-  {n:'Paracetamol',p:'Gotas',d:['100mg/ml'],v:'V.O'},
-  {n:'Prednisona',p:'Tabletas',d:['5mg','20mg','50mg'],v:'V.O'},
-  {n:'Propranolol',p:'Tabletas',d:['10mg','40mg'],v:'V.O'},
-  {n:'Quetiapina',p:'Tabletas',d:['100mg','200mg'],v:'V.O'},
-  {n:'Ranitidina',p:'Tabletas',d:['150mg'],v:'V.O'},
-  {n:'Rifampicina',p:'Capsulas',d:['300mg'],v:'V.O'},
-  {n:'Rosuvastatina',p:'Tabletas',d:['10mg','20mg'],v:'V.O'},
-  {n:'Salbutamol',p:'Aerosol',d:['100mcg/inhalacion'],v:'Inhalado'},
-  {n:'Salbutamol',p:'Jarabe',d:['2mg/5ml'],v:'V.O'},
-  {n:'Simvastatina',p:'Tabletas',d:['10mg','20mg'],v:'V.O'},
-  {n:'Sitagliptina',p:'Tabletas',d:['100mg'],v:'V.O'},
-  {n:'Sucralfato',p:'Tabletas',d:['1g'],v:'V.O'},
-  {n:'Tramadol',p:'Capsulas',d:['50mg'],v:'V.O'},
-  {n:'Trimetoprim + Sulfametoxazol',p:'Tabletas',d:['160mg + 800mg'],v:'V.O'},
-  {n:'Trimetoprim + Sulfametoxazol',p:'Jarabe',d:['40mg + 200mg/5ml'],v:'V.O'},
-  {n:'Valproico acido',p:'Tabletas',d:['500mg'],v:'V.O'},
-  {n:'Valproico acido',p:'Jarabe',d:['250mg/5ml'],v:'V.O'},
-  {n:'Verapamilo',p:'Tabletas',d:['80mg','120mg'],v:'V.O'},
-  {n:'Warfarina',p:'Tabletas',d:['5mg'],v:'V.O'},
-  {n:'Zolpidem',p:'Tabletas',d:['10mg'],v:'V.O'}
-];
-DRUG_DB.sort(function(a,b){return a.n.localeCompare(b.n,'es');});
-
-function rxdNorm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-
-function rxdAddMed(){
-  var id=++RXD.ctr;
-  RXD.meds.push({id:id,n:'',p:'',d:'',freq:'',days:'',posology:'',calcQty:'',calcUnit:'',otherQty:'',ml:''});
-  rxdRenderMeds();
-  rxdUpdatePreview();
-}
-
-function rxdRmMed(id){
-  RXD.meds=RXD.meds.filter(function(m){return m.id!==id;});
-  rxdRenderMeds();
-  rxdUpdatePreview();
-}
-
-function rxdUpdMed(id,field,val){
-  var m=RXD.meds.find(function(x){return x.id===id;});
-  if(m){m[field]=val;rxdUpdatePreview();}
-}
-
-function rxdRenderMeds(){
-  var list=ge('rxdMedList');
-  var nomeds=ge('rxd-nomeds');
-  var cnt=ge('rxd-count');
-  if(!list)return;
-  if(RXD.meds.length===0){list.innerHTML='';if(nomeds)nomeds.style.display='block';if(cnt)cnt.style.display='none';return;}
-  if(nomeds)nomeds.style.display='none';
-  if(cnt){cnt.style.display='inline-flex';cnt.textContent=RXD.meds.length;}
-
-  list.innerHTML=RXD.meds.map(function(m,idx){
-    /* Dose options from DRUG_DB */
-    var db=DRUG_DB.find(function(x){return rxdNorm(x.n)===rxdNorm(m.n)&&x.p===m.p;})
-      ||DRUG_DB.find(function(x){return rxdNorm(x.n)===rxdNorm(m.n);});
-    var doses=db?db.d:[];
-
-    var doseField=doses.length
-      ? '<div class="rxd-fg rxd-dsel"><label class="rxd-label">Concentracion</label>'
-        +'<select onchange="rxdUpdMed('+m.id+',\'d\',this.value);rxdCalc('+m.id+')">'
-        +'<option value="">-- Seleccionar --</option>'
-        +doses.map(function(d){return '<option value="'+d+'"'+(m.d===d?' selected':'')+'>'+d+'</option>';}).join('')
-        +'</select></div>'
-      : '<div class="rxd-fg"><label class="rxd-label">Concentracion</label>'
-        +'<input type="text" placeholder="Ej: 500mg" value="'+xe(m.d||'')+'" style="font-size:11px" oninput="rxdUpdMed('+m.id+',\'d\',this.value)"></div>';
-
-    var presOptions=RXD_PRES.map(function(pr){
-      return '<option value="'+pr+'"'+(m.p===pr?' selected':'')+'>'+pr+'</option>';
-    }).join('');
-
-    var freqOptions=RXD_FREQ.map(function(f){
-      return '<option value="'+f.v+'"'+(m.freq===f.v?' selected':'')+'>'+f.l+'</option>';
-    }).join('');
-
-    /* Calculator panel */
-    var calcPanel='';
-    if(m.p==='Tabletas'||m.p==='Capsulas'||m.p==='Jarabe'||m.p==='Ampollas'){
-      var mlField=m.p==='Jarabe'
-        ? '<div class="rxd-fg"><label class="rxd-label">ml/frasco</label>'
-          +'<input type="number" placeholder="120" value="'+xe(m.ml||'')+'" style="font-size:11px;width:80px" oninput="rxdUpdMed('+m.id+',\'ml\',this.value);rxdCalc('+m.id+')"></div>'
-        : '';
-      var resBox=m.calcQty
-        ? '<div class="rxd-res"><div class="rxd-rl">Cantidad</div><div class="rxd-rv">'+m.calcQty+'</div><div class="rxd-ru">'+xe(m.calcUnit||'')+'</div></div>'
-        : '<div class="rxd-res" style="background:rgba(15,76,117,.15)"><div class="rxd-rl" style="color:var(--li)">Complete campos</div></div>';
-      calcPanel='<div class="rxd-tp rxd-full"><div class="rxd-tp-title">&#128197; Calculadora de Tratamiento</div>'
-        +'<div class="rxd-tgrid">'
-        +'<div class="rxd-fg"><label class="rxd-label">Frecuencia</label>'
-        +'<select style="font-size:11px" onchange="rxdUpdMed('+m.id+',\'freq\',this.value);rxdCalc('+m.id+')">'+freqOptions+'</select></div>'
-        +'<div class="rxd-fg"><label class="rxd-label">Dias</label>'
-        +'<input type="number" min="1" max="365" placeholder="7" value="'+xe(m.days||'')+'" style="font-size:11px" oninput="rxdUpdMed('+m.id+',\'days\',this.value);rxdCalc('+m.id+')"></div>'
-        +resBox+mlField
-        +'</div></div>';
-    }
-
-    return '<div class="rxd-med" id="rxdMed_'+m.id+'">'
-      +'<div class="rxd-mh"><div class="rxd-mnum"><div class="rxd-mbadge">'+(idx+1)+'</div>'
-      +'<div class="rxd-mname">'+xe(m.n||'Nuevo medicamento')+'</div></div>'
-      +'<button class="brm" onclick="rxdRmMed('+m.id+')" style="font-size:14px;width:26px;height:26px;display:flex;align-items:center;justify-content:center">&#10005;</button></div>'
-      +'<div class="rxd-mb"><div class="rxd-mgrid">'
-      +'<div class="rxd-fg rxd-full rxd-ac">'
-      +'<label class="rxd-label">Medicamento *</label>'
-      +'<input type="text" id="rxdAcIn_'+m.id+'" class="rxd-acinput" placeholder="Buscar medicamento..." value="'+xe(m.n||'')+'" autocomplete="off" style="font-size:11px"'
-      +' oninput="rxdAcSearch('+m.id+',this.value)"'
-      +' onkeydown="rxdAcKey(event,'+m.id+')"'
-      +' onblur="rxdAcBlur('+m.id+')">'
-      +'<button class="rxd-acclear'+(m.n?' vis':'')+'" id="rxdAcClr_'+m.id+'" onclick="rxdAcClear('+m.id+')" type="button" tabindex="-1">&#10005;</button>'
-      +'<div class="rxd-drop" id="rxdDrop_'+m.id+'"></div>'
-      +'</div>'
-      +'<div class="rxd-fg rxd-full"><label class="rxd-label">Presentacion *</label>'
-      +'<select style="font-size:11px" onchange="rxdUpdMed('+m.id+',\'p\',this.value);rxdRenderMeds()">'+presOptions+'</select></div>'
-      +doseField
-      +calcPanel
-      +'<div class="rxd-fg rxd-full"><label class="rxd-label">Posologia / Instrucciones *'
-      +(m.calcQty?' <span style="font-size:9px;color:var(--gr);font-weight:600;text-transform:none;letter-spacing:0;margin-left:4px">autogenerada (editable)</span>':'')
-      +'</label>'
-      +'<textarea placeholder="Ej: Tomar 1 tableta cada 12 horas por 7 dias" style="font-size:11px;min-height:55px'+(m.calcQty?';border-color:rgba(13,115,119,.5);background:rgba(13,115,119,.03)':'')+'"'
-      +' oninput="rxdUpdMed('+m.id+',\'posology\',this.value)">'+xe(m.posology||'')+'</textarea></div>'
-      +'</div></div></div>';
-  }).join('');
-}
-
-function rxdCalc(id){
-  var m=RXD.meds.find(function(x){return x.id===id;});
-  if(!m)return;
-  var freq=parseFloat(m.freq),days=parseInt(m.days);
-  if(!freq||!days||!m.p){m.calcQty='';m.calcUnit='';rxdRenderMeds();return;}
-  var total=freq*days;
-  var fl=RXD_FREQ_LABELS[String(m.freq)]||m.freq+' veces/dia';
-  if(m.p==='Tabletas'||m.p==='Capsulas'){
-    var u=m.p==='Tabletas'?'tableta':'capsula';
-    var up=m.p==='Tabletas'?'tabletas':'capsulas';
-    m.calcQty=Math.ceil(total);m.calcUnit=up;
-    m.posology='Tomar 1 '+u+' '+fl+' por '+days+' dia'+(days>1?'s':'')+'. Total: '+m.calcQty+' '+up;
-  } else if(m.p==='Jarabe'){
-    var ml=parseInt(m.ml)||120;
-    var totalMl=Math.ceil(freq*days*5);
-    var frascos=Math.ceil(totalMl/ml);
-    m.calcQty=frascos;m.calcUnit='frasco(s) de '+ml+'ml';
-    m.posology='Tomar 5ml '+fl+' por '+days+' dia'+(days>1?'s':'')+'. Total: '+frascos+' frasco(s)';
-  } else if(m.p==='Ampollas'){
-    m.calcQty=Math.ceil(total);m.calcUnit='ampolla(s)';
-    m.posology='Aplicar 1 ampolla '+fl+' por '+days+' dia'+(days>1?'s':'')+'. Total: '+m.calcQty+' ampolla(s)';
-  }
-  rxdRenderMeds();rxdUpdatePreview();
-}
-
-/* Autocomplete */
-function rxdAcSearch(id,q){
-  var drop=ge('rxdDrop_'+id);
-  var clr=ge('rxdAcClr_'+id);
-  var m=RXD.meds.find(function(x){return x.id===id;});
-  if(!m)return;
-  m.n=q;
-  var card=ge('rxdMed_'+id);
-  if(card){var nd=card.querySelector('.rxd-mname');if(nd)nd.textContent=q||'Nuevo medicamento';}
-  if(clr)clr.classList.toggle('vis',q.length>0);
-  rxdUpdatePreview();
-  if(!q.trim()){if(drop)drop.classList.remove('open');return;}
-  var qn=rxdNorm(q);
-  var res=DRUG_DB.filter(function(d){return rxdNorm(d.n).indexOf(qn)>=0;}).slice(0,12);
-  if(!drop)return;
-  if(res.length===0){
-    drop.innerHTML='<div class="rxd-nores">No en listado oficial<span>Se usara "'+xe(q)+'" como nombre personalizado</span></div>';
-  } else {
-    drop.innerHTML=res.map(function(d){
-      var hl=rxdHl(d.n,qn);
-      var ds=d.d&&d.d.length?d.d[0]:'';
-      return '<div class="rxd-di" onmousedown="rxdAcSel('+id+',\''+d.n.replace(/'/g,"\\'")+'\',\''+d.p+'\')" onmouseover="rxdAcHov(this)">'
-        +'<div class="rxd-dn">'+hl+'</div>'
-        +'<div class="rxd-dpill">'+xe(d.p)+(ds?' | '+xe(ds):'')+'</div>'
-        +'</div>';
-    }).join('');
-  }
-  drop.classList.add('open');
-}
-
-function rxdHl(name,q){
-  var n=rxdNorm(name);var idx=n.indexOf(q);
-  if(idx===-1)return xe(name);
-  return xe(name.slice(0,idx))+'<mark>'+xe(name.slice(idx,idx+q.length))+'</mark>'+xe(name.slice(idx+q.length));
-}
-
-function rxdAcSel(id,name,pres){
-  var m=RXD.meds.find(function(x){return x.id===id;});
-  if(!m)return;
-  m.n=name;m.p=pres;m.d='';m.calcQty='';m.calcUnit='';m.posology='';m.freq='';m.days='';
-  var drop=ge('rxdDrop_'+id);if(drop)drop.classList.remove('open');
-  rxdRenderMeds();rxdUpdatePreview();
-  setTimeout(function(){var e=ge('rxdMed_'+id);if(e){var ta=e.querySelector('textarea');if(ta)ta.focus();}},60);
-}
-
-function rxdAcClear(id){
-  var m=RXD.meds.find(function(x){return x.id===id;});
-  if(!m)return;
-  m.n='';rxdRenderMeds();rxdUpdatePreview();
-  setTimeout(function(){var e=ge('rxdAcIn_'+id);if(e)e.focus();},40);
-}
-
-function rxdAcBlur(id){setTimeout(function(){var d=ge('rxdDrop_'+id);if(d)d.classList.remove('open');},160);}
-
-function rxdAcHov(el){
-  el.closest('.rxd-drop').querySelectorAll('.rxd-di').forEach(function(x){x.classList.remove('act');});
-  el.classList.add('act');
-}
-
-function rxdAcKey(e,id){
-  var drop=ge('rxdDrop_'+id);if(!drop||!drop.classList.contains('open'))return;
-  var items=drop.querySelectorAll('.rxd-di');
-  var act=drop.querySelector('.rxd-di.act');
-  var idx=act?Array.from(items).indexOf(act):-1;
-  if(e.key==='ArrowDown'){e.preventDefault();idx=Math.min(idx+1,items.length-1);items.forEach(function(x){x.classList.remove('act');});if(items[idx])items[idx].classList.add('act');}
-  else if(e.key==='ArrowUp'){e.preventDefault();idx=Math.max(idx-1,0);items.forEach(function(x){x.classList.remove('act');});if(items[idx])items[idx].classList.add('act');}
-  else if(e.key==='Enter'){e.preventDefault();if(act)act.dispatchEvent(new MouseEvent('mousedown'));}
-  else if(e.key==='Escape'){drop.classList.remove('open');}
-}
-
-document.addEventListener('click',function(e){
-  if(!e.target.closest('.rxd-ac'))document.querySelectorAll('.rxd-drop.open').forEach(function(d){d.classList.remove('open');});
-});
-
-/* Preview */
-function rxdUpdatePreview(){
-  var prev=ge('rxd-prev');if(!prev)return;
-  var p=RXD.pid?pat(RXD.pid):null;
-  var dx=ge('rxd-dx')?ge('rxd-dx').value:'';
-  var dt=ge('rxd-date')?ge('rxd-date').value:'';
-  var html='<div class="rxd-phl">'
-    +'<div class="rxd-pdr">'+xe(CFG.doc)+'</div>'
-    +'<div class="rxd-psp">'+xe(CFG.esp)+' &bull; '+xe(CFG.mp)+'</div>'
-    +'</div>';
-  if(p){
-    html+='<div style="margin-bottom:5px;font-size:10px;color:var(--tx)">'
-      +'<strong>'+xe(p.n)+' '+xe(p.a)+'</strong> &bull; '+xe(p.ced)+(dt?' &bull; '+fD(dt):'')+'</div>';
-  }
-  if(dx)html+='<div style="font-size:9px;color:var(--gr);margin-bottom:5px">Dx: '+xe(dx)+'</div>';
-  var filled=RXD.meds.filter(function(m){return m.n;});
-  if(filled.length){
-    html+='<div style="border-top:1px dashed var(--bd);padding-top:5px;margin-top:3px">';
-    filled.forEach(function(m,i){
-      html+='<div style="margin-bottom:5px"><strong style="color:var(--bl2)">'+(i+1)+'. '+xe(m.n)+'</strong>'
-        +(m.p?' <span style="color:#0d7377;font-size:9px">('+xe(m.p)+')</span>':'')
-        +(m.d?' <span style="font-size:9px">'+xe(m.d)+'</span>':'')
-        +(m.posology?'<br><span style="color:var(--mu);font-size:9px">'+xe(m.posology)+'</span>':'')
-        +'</div>';
+window.mpRecetas={
+  usuario:function(){return window._currentUser?window._currentUser.uid:'';},
+  config:function(){return CFG;},
+  pacientes:function(){return PACS.slice().sort(function(a,b){return (a.n+' '+a.a).localeCompare(b.n+' '+b.a);});},
+  listo:function(gen){
+    GEN=gen;
+    if(genPid){var pid=genPid;genPid=null;if(GEN.cambiarPaciente(pid)){selPac=pat(pid);renderSide();}}
+  },
+  /* Lee del servidor: sin conexion Firestore responde vacio desde su copia local, y eso no sirve para numerar */
+  leer:async function(){
+    var snap=await conLimite(window._fs.getDocs(window._fs.collection(window._db,'recetas')));
+    if(snap.metadata&&snap.metadata.fromCache)throw new Error('sin conexion');
+    var lista=[];
+    snap.forEach(function(d){var g=d.data().gen;if(g)lista.push(g);});
+    return lista;
+  },
+  /* Guarda todas o ninguna. El uid es el id del documento: reintentar no duplica. */
+  guardar:async function(registros){
+    var cu=window._currentUser,fs=window._fs,db=window._db;
+    if(!cu)throw new Error('la sesion se cerro');
+    var lote=fs.writeBatch(db);
+    var objs=registros.map(function(r){
+      r=JSON.parse(JSON.stringify(r));
+      var ya=RXS.find(function(x){return x._fid===r.uid;});
+      var o=ya?Object.assign({},ya,{gen:r}):{
+        id:r.creada+r.orden,pid:r.pid,f:r.fechaReceta||r.dia,num:r.numero?'N.º '+r.numero:'Sin N.º',dx:'--',
+        meds:r.items.map(function(x){return {n:x.nombre,d:'',i:x.indicacion,di:''};}),
+        ind:'',obs:'',vd:'',createdBy:cu.uid,createdByName:r.medico||CFG.doc||'',createdAt:r.creada,gen:r};
+      delete o._fid;
+      lote.set(fs.doc(db,'recetas',r.uid),o);
+      return Object.assign({},o,{_fid:r.uid});
     });
-    html+='</div>';
+    await conLimite(lote.commit());
+    if(window._currentUser!==cu)return;
+    objs.forEach(function(o){
+      var ya=RXS.find(function(x){return x._fid===o._fid;});
+      if(ya&&!!ya.gen.anulada!==!!o.gen.anulada)auditLog(o.gen.anulada?'RX_ANULADA':'RX_ANULACION_RETIRADA','receta='+o.num+' uid='+o._fid);
+      RXS=RXS.filter(function(x){return x._fid!==o._fid;});
+      RXS.push(o);
+    });
   }
-  if(!p&&!filled.length)html='<div class="rxd-empty">Complete el formulario...</div>';
-  prev.innerHTML=html;
+};
+/* Receta emitida con el generador, tal como quedo impresa */
+function rxGen(r){
+  var g=r.gen;
+  return '<div class="card" style="margin-bottom:11px"><div class="ct">'+xe(r.num)+' - '+fD(r.f)+(g.anulada?' <span class="tag tgr">ANULADA</span>':'')+'</div>'
+    +'<div style="font-size:11px;color:var(--mu);margin-bottom:8px">'+xe([g.medico,g.clinica,'impresa '+fD(g.dia)+' '+g.hora,g.pac.pacEdad].filter(Boolean).join(' - '))+'</div>'
+    +'<div'+(g.anulada?' style="opacity:.55;text-decoration:line-through"':'')+'>'+g.items.map(function(x,i){
+      return '<div class="rxmed"><div class="rxnum">'+(i+1)+'</div><div><div class="rxmn">'+xe(x.nombre)+'</div><div class="rxmd">'+xe(x.indicacion)+' - Cantidad: '+xe(x.cantidadTexto)+'</div></div></div>';
+    }).join('')+'</div></div>';
 }
-
-/* Clear */
-function rxdClear(){
-  if(!confirm('Limpiar el formulario de receta?'))return;
-  RXD.meds=[];RXD.ctr=0;
-  var dx=ge('rxd-dx');if(dx)dx.value='';
-  var dt=ge('rxd-date');if(dt)dt.value=TODAY;
-  rxdRenderMeds();rxdUpdatePreview();
-  toast('Formulario limpiado');
-}
-
-/* PDF Generation */
-function rxdGeneratePDF(){
-  var p=RXD.pid?pat(RXD.pid):null;
-  if(!p){toast('Seleccione un paciente','err');return;}
-  var filled=RXD.meds.filter(function(m){return m.n;});
-  if(!filled.length){toast('Agregue al menos un medicamento','err');return;}
-  for(var i=0;i<filled.length;i++){
-    if(!filled[i].p){toast('El medicamento "'+filled[i].n+'" no tiene presentacion','err');return;}
-    if(!filled[i].posology){toast('El medicamento "'+filled[i].n+'" no tiene posologia','err');return;}
-  }
-  if(!window.jspdf){toast('Libreria PDF no disponible','err');return;}
-  var jsPDF=window.jspdf.jsPDF;
-  var doc=new jsPDF({format:'a4',unit:'mm'});
-  var W=210,H=297,ml=18,mr=18,mt=15;
-  var y=mt;
-  var dx=ge('rxd-dx')?ge('rxd-dx').value:'';
-  var dt=ge('rxd-date')?ge('rxd-date').value:'';
-
-  /* Header */
-  doc.setFillColor('#0f4c75');doc.rect(0,0,W,40,'F');
-  doc.setFillColor('#1b6ca8');doc.roundedRect(ml,7,18,18,2,2,'F');
-  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor('#ffffff');
-  doc.text('Rx',ml+9,19,{align:'center'});
-  doc.setFont('helvetica','bold');doc.setFontSize(13);
-  doc.text('Dr(a). '+CFG.doc,ml+22,15);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor('#a8d4f5');
-  doc.text(CFG.esp,ml+22,21);
-  doc.text(CFG.mp,ml+22,26);
-  doc.setFontSize(8.5);doc.setTextColor('#cce4f7');
-  doc.text(CFG.cli,W-mr,15,{align:'right'});
-  doc.text(CFG.tel,W-mr,21,{align:'right'});
-  doc.text(CFG.dir,W-mr,27,{align:'right'});
-  y=48;
-
-  /* Title */
-  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor('#0f4c75');
-  doc.text('RECETA MEDICA',W/2,y,{align:'center'});
-  doc.setDrawColor('#0d7377');doc.setLineWidth(0.5);doc.line(W/2-30,y+2,W/2+30,y+2);
-  y+=10;
-
-  /* Date */
-  doc.setFillColor('#f0f7ff');doc.roundedRect(W-mr-60,y-6,60,10,2,2,'F');
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor('#1b6ca8');
-  doc.text('Fecha: '+(dt?fD(dt):'____/____/________'),W-mr-55,y);
-  y+=6;
-
-  /* Patient box */
-  doc.setFillColor('#f8fafb');doc.roundedRect(ml,y,W-ml-mr,28,2,2,'F');
-  doc.setDrawColor('#e2e8f0');doc.setLineWidth(0.4);doc.roundedRect(ml,y,W-ml-mr,28,2,2,'D');
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor('#4a5568');
-  doc.text('DATOS DEL PACIENTE',ml+4,y+5);
-  doc.setDrawColor('#e2e8f0');doc.line(ml,y+8,W-mr,y+8);
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor('#1a1a2e');
-  doc.text(p.n+' '+p.a,ml+4,y+15);
-  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor('#4a5568');
-  var pline='Cedula: '+p.ced+'   Edad: '+age(p.dob)+' anos   Sexo: '+p.sex;
-  if(p.sg)pline+='   Sangre: '+p.sg;
-  doc.text(pline,ml+4,y+22);
-  y+=36;
-
-  /* Diagnostico */
-  if(dx){
-    doc.setFillColor('#e8f0eb');doc.roundedRect(ml,y,W-ml-mr,10,2,2,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor('#2d5a3d');
-    doc.text('Dx: '+dx,ml+4,y+6.5);
-    y+=16;
-  }
-
-  /* Meds header */
-  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor('#0f4c75');
-  doc.text('MEDICAMENTOS PRESCRITOS',ml,y);
-  doc.setDrawColor('#0d7377');doc.setLineWidth(0.6);doc.line(ml,y+2,W-mr,y+2);
-  y+=8;
-
-  filled.forEach(function(m,i){
-    var cardH=m.posology.length>80?38:32;
-    if(y+cardH>H-50){doc.addPage();y=20;}
-    var bg=i%2===0?'#f8fafb':'#ffffff';
-    doc.setFillColor(bg);doc.roundedRect(ml,y,W-ml-mr,cardH,2,2,'F');
-    doc.setDrawColor('#e2e8f0');doc.setLineWidth(0.3);doc.roundedRect(ml,y,W-ml-mr,cardH,2,2,'D');
-    /* Number */
-    doc.setFillColor('#0f4c75');doc.circle(ml+6,y+8,5,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor('#ffffff');
-    doc.text(String(i+1),ml+6,y+10,{align:'center'});
-    /* Name */
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor('#1a1a2e');
-    doc.text(m.n,ml+14,y+10);
-    /* Presentation */
-    if(m.p){
-      doc.setFont('helvetica','normal');doc.setFontSize(8);
-      var pw=doc.getTextWidth(m.p)+6;
-      doc.setFillColor('#e6f4f1');doc.roundedRect(W-mr-pw-2,y+4,pw+4,7,1,1,'F');
-      doc.setTextColor('#0d7377');doc.text(m.p,W-mr-pw/2-2,y+8.8,{align:'center'});
-    }
-    /* Qty */
-    var qty='';
-    if(m.calcQty)qty=m.calcQty+' '+( m.calcUnit||'')+(m.freq&&m.days?' - '+( RXD_FREQ_LABELS[String(m.freq)]||'')+' x '+m.days+' dias':'');
-    else if(m.d)qty=m.d;
-    if(qty){doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor('#1b6ca8');doc.text('Cantidad: '+qty,ml+14,y+18);}
-    /* Posology */
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor('#4a5568');
-    var posLines=doc.splitTextToSize(m.posology,W-ml-mr-18);
-    doc.text(posLines.slice(0,3),ml+14,qty?y+25:y+18);
-    y+=cardH+4;
-  });
-
-  /* Alergias warning if any */
-  if(p.alg&&p.alg!=='Ninguna conocida'){
-    if(y+10>H-50){doc.addPage();y=20;}
-    doc.setFillColor('#fdf0f0');doc.roundedRect(ml,y,W-ml-mr,10,2,2,'F');
-    doc.setDrawColor('#c0392b');doc.setLineWidth(0.5);doc.roundedRect(ml,y,W-ml-mr,10,2,2,'D');
-    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor('#8b2020');
-    doc.text('ALERGIAS CONOCIDAS: '+p.alg,ml+4,y+6.5);
-    y+=16;
-  }
-
-  /* Signature */
-  if(y+50>H-15){doc.addPage();y=20;}
-  y+=5;
-  doc.setDrawColor('#e2e8f0');doc.setLineWidth(0.4);doc.line(ml,y,W-mr,y);y+=12;
-  var bw=(W-ml-mr-14)/2;
-  /* Firma */
-  doc.setFillColor('#fafaf7');doc.rect(ml,y,bw,32,'F');
-  doc.setDrawColor('#0f4c75');doc.setLineWidth(0.4);doc.rect(ml,y,bw,32,'D');
-  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor('#9aa5b4');
-  doc.text('Firma del Medico',ml+bw/2,y+4,{align:'center'});
-  doc.setDrawColor('#0f4c75');doc.setLineWidth(0.6);doc.line(ml+8,y+26,ml+bw-8,y+26);
-  doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor('#0f4c75');
-  doc.text('Dr(a). '+CFG.doc+' - '+CFG.mp,ml+bw/2,y+31,{align:'center'});
-  /* Sello */
-  var sx=ml+bw+14;
-  doc.setFillColor('#fafaf7');doc.rect(sx,y,bw,32,'F');
-  doc.setDrawColor('#0d7377');doc.setLineWidth(0.4);
-  doc.setLineDashPattern([2,1],0);doc.rect(sx,y,bw,32,'D');doc.setLineDashPattern([],0);
-  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor('#9aa5b4');
-  doc.text('Sello del Medico',sx+bw/2,y+4,{align:'center'});
-  var cx=sx+bw/2,cy=y+18;
-  doc.setDrawColor('#d0e8e8');doc.setLineWidth(0.3);doc.circle(cx,cy,8,'D');doc.circle(cx,cy,6,'D');
-  doc.setFont('helvetica','normal');doc.setFontSize(5);doc.setTextColor('#c0d8d8');doc.text('SELLO',cx,cy+1,{align:'center'});
-
-  /* Footer */
-  doc.setFillColor('#0f4c75');doc.rect(0,H-12,W,12,'F');
-  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor('#a8d4f5');
-  doc.text('MediCare Pro / RxDigital - Sistema de Recetas Medicas',W/2,H-5.5,{align:'center'});
-  doc.setTextColor('#6b9ec4');
-  doc.text('Generado: '+new Date().toLocaleString('es-PA'),W-mr,H-5.5,{align:'right'});
-
-  var fname='Receta_'+p.n+'_'+p.a+'.pdf';
-  doc.save(fname.replace(/\s+/g,'_'));
-  toast('PDF generado: '+fname);
-}
-/* ═══════════════════════════════════════════════════════ */
 
 /* ═══════════ FIREBASE AUTH UI ═══════════ */
 function fbLogin(){
@@ -2185,12 +1540,13 @@ function fbErrMsg(code){
   return m[code]||code;
 }
 function fbLogout(){
-  if(!confirm('¿Cerrar sesión?'))return;
+  var pend=genPendientes(),clave=genClave();
+  if(!confirm(pend?'Tiene '+pend+' receta(s) sin imprimir. Si cierra sesión se borrarán.\n\n¿Cerrar sesión?':'¿Cerrar sesión?'))return;
   window._signOut().then(function(){
     // Nada del usuario anterior debe quedar en la pagina para el siguiente
     PACS=[];CONS=[];RXS=[];CITAS=[];LABS=[];FACS=[];AUDIT_LOG=[];
-    selPac=null;RXD.pid=null;rxdVaciar();curMod='dash';
-    ['moPac','moCons','moCita','moRx','moLab','moFac'].forEach(cancelMo);
+    selPac=null;genCerrar();localStorage.removeItem(clave);curMod='dash';
+    ['moPac','moCons','moCita','moLab','moFac'].forEach(cancelMo);
     closeMo('moPrintFac');sh('printFacContent','');
     ge('fb-pass').value='';ge('ss').value='';
     fillSel();renderSide();badges();setMain('');
@@ -2276,10 +1632,7 @@ async function fbSave(col, data, fid){
 
 /* ═══════════ INIT ═══════════ */
 (function(){
-  var vd=new Date();vd.setDate(vd.getDate()+30);var vds=isoLocal(vd);
-  ['nc-f','ci-f','rx-f','lb-f','fc-f'].forEach(function(id){var e=ge(id);if(e)e.value=TODAY;});
-  var rn=ge('rx-num');if(rn)rn.value='Se asigna al guardar';
-  var rv=ge('rx-vd');if(rv)rv.value=vds;
+  ['nc-f','ci-f','lb-f','fc-f'].forEach(function(id){var e=ge(id);if(e)e.value=TODAY;});
   // Los datos se cargan desde Firebase al hacer login
   // Si no hay Firebase disponible aún, renderizar vacío
   if(!window._db){fillSel();renderSide();badges();rDash();}

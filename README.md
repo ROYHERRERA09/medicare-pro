@@ -23,13 +23,13 @@
 - Signos vitales (presión, temperatura, pulso, peso, talla, saturación)
 - Vinculación automática al expediente del paciente
 
-### 💊 RxDigital — Recetas Médicas Digitales
-- Base de **338 medicamentos** con presentaciones, dosis y vías de administración
-- Autocompletado inteligente de medicamentos
-- Calculadora de posología por tratamiento (tabletas, jarabes, ampollas)
-- Alerta automática de alergias del paciente
-- Generación de **PDF profesional** con firma y sello del médico
-- Diagnóstico, indicaciones y fecha integrados
+### 💊 Generador de recetas
+- Catálogo de **611 medicamentos**, ampliable y corregible por el médico
+- Cálculo de cantidades por tratamiento y de dosis por peso en jarabes
+- Datos y alergias del paciente tomados del expediente
+- Dictado por voz (Chrome y Edge)
+- Varias recetas por impresión, dos por hoja carta, con numeración correlativa y formatos propios
+- Al confirmar la impresión, cada receta queda guardada en el expediente; se puede anular o repetir
 
 ### 🧪 Laboratorio
 - Solicitud y registro de resultados de exámenes
@@ -80,11 +80,10 @@ medicare-pro/
 └── .gitignore          # Archivos ignorados por Git
 ```
 
-La aplicación es **autocontenida en un solo archivo HTML**. Todo el CSS y JavaScript está integrado directamente, sin dependencias locales.
+La aplicación son dos archivos HTML que deben estar en la misma carpeta: `index.html` (el sistema) y `recetas.html` (el generador de recetas, que se abre dentro del primero).
 
 **Dependencias externas (CDN — requieren internet al abrir):**
-- [Google Fonts](https://fonts.google.com/) — Playfair Display, DM Sans, DM Mono
-- [jsPDF 2.5.1](https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js) — generación de PDF para recetas
+- [Google Fonts](https://fonts.google.com/) — Playfair Display, DM Sans, DM Mono, Great Vibes
 
 ---
 
@@ -95,7 +94,6 @@ La aplicación es **autocontenida en un solo archivo HTML**. Todo el CSS y JavaS
 | HTML5 | Estructura |
 | CSS3 (Variables, Flexbox, Grid) | Estilos y diseño responsivo |
 | JavaScript (ES6+, Vanilla) | Lógica de la aplicación |
-| jsPDF | Generación de recetas en PDF |
 | Google Fonts | Tipografías |
 
 ---
@@ -108,7 +106,7 @@ La aplicación es **autocontenida en un solo archivo HTML**. Todo el CSS y JavaS
 | Agenda | `#agenda` | Citas del día y calendario |
 | Pacientes | `#pacs` | Expedientes clínicos |
 | Consultas | `#cons` | Registro de consultas |
-| RxDigital | `#rxdigital` | Recetas médicas en PDF |
+| Nueva receta | `#rxdigital` | Generador de recetas |
 | Laboratorio | `#lab` | Exámenes y resultados |
 | Facturación | `#fac` | Facturas con ITBMS |
 | Estadísticas | `#est` | Reportes de actividad |
@@ -129,8 +127,6 @@ La aplicación es **autocontenida en un solo archivo HTML**. Todo el CSS y JavaS
 
 - [ ] Persistencia de datos con localStorage o IndexedDB
 - [ ] Exportación/importación de datos en JSON
-- [ ] Base de datos completa de 338 medicamentos con calculadora extendida
-- [ ] Guardado automático de recetas en el historial del paciente
 - [ ] Modo oscuro
 - [ ] Backend opcional (Node.js / Supabase) para multiusuario
 - [ ] App móvil (PWA)
