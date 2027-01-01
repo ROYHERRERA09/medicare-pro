@@ -10,7 +10,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, doc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyACsfJhGlOjSVw31PM4zZzzB7Sop5tsnRs",
@@ -38,7 +38,6 @@ window._auth = auth;
 window._fs = { collection, doc, getDocs, addDoc, setDoc, deleteDoc, onSnapshot, query, orderBy };
 window._signIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
 window._signOut = () => signOut(auth);
-window._createUser = (email, pass) => createUserWithEmailAndPassword(auth, email, pass);
 
 // Escuchar cambios de autenticación
 onAuthStateChanged(auth, (user) => {
@@ -363,7 +362,6 @@ input[readonly]{background:var(--bg);color:var(--mu)}
       <input id="fb-pass" type="password" placeholder="••••••••" style="width:100%;padding:9px 12px;border:1px solid #d8d0c4;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:#fff;" onkeydown="if(event.key==='Enter')fbLogin()">
     </div>
     <button onclick="fbLogin()" style="width:100%;padding:10px;background:#2d5a3d;color:#fff;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:10px;">Ingresar</button>
-    <button onclick="fbRegister()" style="width:100%;padding:10px;background:#f0ece4;color:#2d5a3d;border:1px solid #2d5a3d;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">Crear cuenta nueva</button>
     <div style="text-align:center;font-size:10px;color:#9c948e;margin-top:16px;">Powered by Firebase · Datos seguros en la nube</div>
   </div>
 </div>
@@ -2178,18 +2176,6 @@ function fbLogin(){
   err.style.display='none';
   if(!email||!pass){err.textContent='Ingrese correo y contraseña.';err.style.display='block';return;}
   window._signIn(email,pass).catch(function(e){
-    err.textContent='Error: '+fbErrMsg(e.code);
-    err.style.display='block';
-  });
-}
-function fbRegister(){
-  var email=document.getElementById('fb-email').value.trim();
-  var pass=document.getElementById('fb-pass').value;
-  var err=document.getElementById('fb-login-err');
-  err.style.display='none';
-  if(!email||!pass){err.textContent='Ingrese correo y contraseña.';err.style.display='block';return;}
-  if(pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';err.style.display='block';return;}
-  window._createUser(email,pass).catch(function(e){
     err.textContent='Error: '+fbErrMsg(e.code);
     err.style.display='block';
   });
