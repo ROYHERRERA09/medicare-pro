@@ -297,6 +297,51 @@ input[readonly]{background:var(--bg);color:var(--mu)}
 .rxd-ghost:hover{background:rgba(15,76,117,.12);border-color:var(--bl2)}
 .rxd-alg{background:var(--reb);border:1px solid #f0c0c0;border-left:3px solid var(--re2);border-radius:var(--r);padding:7px 10px;font-size:11px;color:var(--re);margin-bottom:10px;display:none}
 .qty-grp{display:grid;grid-template-columns:1fr 1fr;gap:7px;grid-column:1/-1}
+/* ── Celular ──────────────────────────────────────────────── */
+.mnu,.mfondo{display:none}
+@media screen and (max-width:760px){
+  #fb-app{height:100dvh!important}
+  header{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px;justify-content:flex-start}
+  .mnu{display:block;font-size:18px;line-height:1;padding:0;width:44px;height:44px}
+  .logo{font-size:17px;flex:1;white-space:nowrap}
+  .logo em{display:none}
+  .drchip{padding:3px}
+  #hdr-nom{display:none}
+  .hbtns{order:5;width:100%;overflow-x:auto;gap:6px;padding-bottom:2px}
+  .hbtns .hb{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+  .app{position:relative}
+  aside{position:absolute;top:0;bottom:0;left:0;width:280px;max-width:84vw;z-index:90;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+  .menu-on aside{transform:none;visibility:visible}
+  .menu-on .mfondo{display:block;position:absolute;inset:0;background:rgba(26,23,20,.45);z-index:80}
+  .ni{min-height:44px;font-size:14px}
+  main{min-width:0}
+  .mhdr{padding:12px 14px;flex-wrap:wrap;gap:8px}
+  .mcont{padding:14px}
+  .g2,.g3,.rxd-wrap{grid-template-columns:minmax(0,1fr)!important}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fr,.phdr,.spbar,.appt{flex-wrap:wrap}
+  .fr .fg{flex:1 1 130px;min-width:0}
+  .vrow,.mb div[style*="repeat(5,1fr)"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .tabbar{overflow-x:auto}
+  .tb{flex:0 0 auto;min-height:44px;font-size:13px}
+  .tblw,.pane,.card{overflow-x:auto}
+  .tblw .tbl{min-width:640px}
+  .cg{grid-template-columns:repeat(7,minmax(0,1fr))}
+  label,.rxd-label{font-size:11px}
+  input:not([type=checkbox]),select,textarea{font-size:16px!important;min-height:42px}
+  .btn{min-height:40px;font-size:13px}
+  .md,.md.w{width:96vw;max-width:96vw;max-height:92dvh}
+  .mb{padding:14px}
+  .mrw{flex-wrap:wrap}
+  #rxmeds .mrw input{flex:1 1 45%!important;min-width:0}
+  #facitems .mrw .fd{flex:1 1 100%!important}
+  #facitems .mrw .fq,#facitems .mrw .fp{flex:1 1 70px!important;width:auto!important}
+  .brm{min-width:40px;min-height:40px}
+  .rxd-mgrid{grid-template-columns:minmax(0,1fr)}
+  .rxd-tgrid{grid-template-columns:1fr 1fr}
+  .rxd-body div[style*="1fr auto"]{grid-template-columns:minmax(0,1fr)!important}
+  #rxd-date{width:100%!important}
+}
 </style>
 </head>
 <body>
@@ -326,6 +371,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
 <!-- APP PRINCIPAL (oculta hasta login) -->
 <div id="fb-app" style="display:none;flex-direction:column;height:100vh;">
 <header>
+  <button class="hb mnu" id="btnMenu" onclick="menuMovil()" aria-label="Menú" aria-expanded="false" aria-controls="menuLateral">&#9776;</button>
   <div class="logo">&#9877; MediCare Pro <em>v2</em></div>
   <div class="hbtns">
     <button class="hb hi" onclick="openMo('moPac')">+ Paciente</button>
@@ -339,7 +385,8 @@ input[readonly]{background:var(--bg);color:var(--mu)}
   <div class="drchip"><div class="drav" id="hdr-ini">...</div><div style="font-size:11px;font-weight:600" id="hdr-nom">Cargando...</div></div>
 </header>
 <div class="app">
-<aside>
+<div class="mfondo" onclick="menuMovil(false)"></div>
+<aside id="menuLateral">
   <div class="sw"><span class="sw-i">&#128269;</span><input type="text" id="ss" placeholder="Buscar paciente..." oninput="renderSide()"></div>
   <div class="nlbl">Modulos</div>
   <button class="ni on" onclick="go('dash',this)"><span class="ic">&#128202;</span>Dashboard</button>
@@ -374,7 +421,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fr"><div class="fg"><label>Alergias</label><textarea id="np-alg" placeholder="Medicamentos, alimentos..."></textarea></div><div class="fg"><label>Antecedentes</label><textarea id="np-ant" placeholder="Enfermedades, cirugias..."></textarea></div></div>
     <div class="fg"><label>Antecedentes Familiares</label><textarea id="np-antf" placeholder="Enfermedades hereditarias..."></textarea></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moPac')">Cancelar</button><button class="btn bp" onclick="savePac()">Guardar Paciente</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moPac')">Cancelar</button><button class="btn bp" onclick="savePac()">Guardar Paciente</button></div>
 </div></div>
 
 <!-- MODAL CONSULTA -->
@@ -400,7 +447,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fr"><div class="fg"><label>Examenes Solicitados</label><textarea id="nc-es" placeholder="Lab, imagenes..." style="min-height:48px"></textarea></div><div class="fg"><label>Plan / Indicaciones</label><textarea id="nc-pl" placeholder="Tratamiento, indicaciones..." style="min-height:48px"></textarea></div></div>
     <div class="fr"><div class="fg"><label>Proxima Cita</label><input type="date" id="nc-px"></div><div class="fg"><label>Observaciones</label><input id="nc-ob" placeholder="Notas adicionales"></div></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moCons')">Cancelar</button><button class="btn bp" onclick="saveCons()">Guardar Consulta</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moCons')">Cancelar</button><button class="btn bp" onclick="saveCons()">Guardar Consulta</button></div>
 </div></div>
 
 <!-- MODAL CITA -->
@@ -413,7 +460,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fg"><label>Notas</label><textarea id="ci-n" placeholder="Motivo o indicaciones..." style="min-height:55px"></textarea></div>
     <div class="fg"><label>Estado</label><select id="ci-e"><option>Programada</option><option>Confirmada</option></select></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moCita')">Cancelar</button><button class="btn bp" onclick="saveCita()">Agendar</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moCita')">Cancelar</button><button class="btn bp" onclick="saveCita()">Agendar</button></div>
 </div></div>
 
 <!-- MODAL RECETA -->
@@ -428,7 +475,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fr"><div class="fg"><label>Indicaciones Generales</label><textarea id="rx-ind" placeholder="Dieta, reposo..." style="min-height:48px"></textarea></div><div class="fg"><label>Observaciones</label><textarea id="rx-obs" placeholder="Notas adicionales..." style="min-height:48px"></textarea></div></div>
     <div class="fr"><div class="fg"><label>Valida Hasta</label><input type="date" id="rx-vd"></div><div class="fg"><label>N. Receta</label><input id="rx-num" readonly></div></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moRx')">Cancelar</button><button class="btn bp" onclick="saveRx()">Emitir Receta</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moRx')">Cancelar</button><button class="btn bp" onclick="saveRx()">Emitir Receta</button></div>
 </div></div>
 
 <!-- MODAL LAB -->
@@ -442,7 +489,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     <div class="fg"><label>Resultado (si disponible)</label><textarea id="lb-res" placeholder="Valores del resultado..."></textarea></div>
     <div class="fg"><label>Interpretacion</label><textarea id="lb-int" placeholder="Interpretacion clinica..." style="min-height:48px"></textarea></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moLab')">Cancelar</button><button class="btn bp" onclick="saveLab()">Guardar</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moLab')">Cancelar</button><button class="btn bp" onclick="saveLab()">Guardar</button></div>
 </div></div>
 
 <!-- MODAL FACTURA -->
@@ -493,7 +540,7 @@ input[readonly]{background:var(--bg);color:var(--mu)}
     </div>
     <div class="fg" style="margin-bottom:0"><label>Notas</label><input id="fc-n" placeholder="Opcional"></div>
   </div>
-  <div class="mf"><button class="btn bs" onclick="closeMo('moFac')">Cancelar</button><button class="btn bp" onclick="saveFac()">Emitir Factura</button></div>
+  <div class="mf"><button class="btn bs" onclick="cancelMo('moFac')">Cancelar</button><button class="btn bp" onclick="saveFac()">Emitir Factura</button></div>
 </div></div>
 
 <!-- MODAL IMPRIMIR FACTURA -->
@@ -507,8 +554,12 @@ input[readonly]{background:var(--bg);color:var(--mu)}
 </div></div>
 
 <script>
-var TODAY = new Date().toISOString().split('T')[0];
-var rxN = 4, facN = 4, curMod = 'dash', selPac = null;
+/* Fecha local AAAA-MM-DD. toISOString() usa la hora UTC y en Panama adelanta un dia desde las 7 p.m. */
+function isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* Lee AAAA-MM-DD como fecha local; new Date('AAAA-MM-DD') la corre al dia anterior en Panama */
+function fLocal(s){return new Date(s+'T00:00:00');}
+var TODAY = isoLocal(new Date());
+var curMod = 'dash', selPac = null;
 
 /* ═══════════ ADMIN MAESTRO ═══════════ */
 var ADMIN_EMAIL = ''; // se carga desde Firestore (config/admin)
@@ -559,7 +610,7 @@ function gv(id){var e=document.getElementById(id);return e?e.value:'';}
 function ge(id){return document.getElementById(id);}
 function sh(id,html){var e=ge(id);if(e)e.innerHTML=html;}
 function fD(s){if(!s)return '--';var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
-function age(dob){if(!dob)return '?';var b=new Date(dob),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a;}
+function age(dob){if(!dob)return '?';var b=fLocal(dob),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a;}
 function pat(id){return PACS.find(function(p){return p.id===id;});}
 function xe(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(msg,t){var e=document.createElement('div');e.className='toast'+(t==='err'?' err':'');e.textContent=msg;document.body.appendChild(e);setTimeout(function(){e.remove();},3000);}
@@ -567,12 +618,29 @@ function toast(msg,t){var e=document.createElement('div');e.className='toast'+(t
 /* MODAL */
 function openMo(id){var e=ge(id);if(e)e.classList.add('on');}
 function closeMo(id){var e=ge(id);if(e)e.classList.remove('on');}
+/* Deja un formulario como nuevo, para que los datos de un paciente no pasen al siguiente */
+function limpiarMo(id){
+  var m=ge(id);if(!m)return;
+  m.querySelectorAll('.mrw').forEach(function(r,i){if(i>0)r.remove();});
+  m.querySelectorAll('input,textarea,select').forEach(function(e){
+    if(e.tagName==='SELECT')e.selectedIndex=0;
+    else if(e.type==='checkbox')e.checked=e.defaultChecked;
+    else e.value=e.defaultValue;
+  });
+  ['nc-f','ci-f','rx-f','lb-f','fc-f'].forEach(function(x){var e=ge(x);if(e&&m.contains(e))e.value=TODAY;});
+  if(id==='moRx'){var vd=new Date();vd.setDate(vd.getDate()+30);ge('rx-vd').value=isoLocal(vd);ge('rx-num').value='Se asigna al guardar';}
+  if(id==='moFac')calcFac();
+}
+function cancelMo(id){limpiarMo(id);closeMo(id);}
+/* Abre el formulario para un paciente; si tenia datos de otro, lo limpia antes */
+function abrirPara(mo,sel,pid){var e=ge(sel);if(e&&e.value!==String(pid)){limpiarMo(mo);e.value=pid;}openMo(mo);}
 document.addEventListener('click',function(ev){if(ev.target.classList.contains('mo'))ev.target.classList.remove('on');});
 
 /* SELECTS */
 function fillSel(){
   var h=PACS.map(function(p){return '<option value="'+p.id+'">'+xe(p.n)+' '+xe(p.a)+'</option>';}).join('');
-  ['nc-p','ci-p','rx-p','lb-p','fc-p'].forEach(function(id){var e=ge(id);if(e)e.innerHTML=h;});
+  h='<option value="">-- Seleccione paciente --</option>'+h;
+  ['nc-p','ci-p','rx-p','lb-p','fc-p'].forEach(function(id){var e=ge(id);if(e){var v=e.value;e.innerHTML=h;e.value=v;if(e.selectedIndex<0)e.selectedIndex=0;}});
 }
 
 /* BADGES */
@@ -592,16 +660,23 @@ function renderSide(){
     var sel=selPac&&selPac.id===p.id?' sel':'';
     return '<div class="pc'+sel+'" onclick="qSel('+p.id+')">'
       +'<div class="pcn">'+xe(p.n)+' '+xe(p.a)+'</div>'
-      +'<div class="pcm">'+xe(p.ced)+' - '+age(p.dob)+'a - '+p.sex[0]+'</div>'
+      +'<div class="pcm">'+xe(p.ced)+' - '+age(p.dob)+'a - '+xe((p.sex||'--')[0]==='-'?'--':p.sex[0])+'</div>'
       +(nc>0?'<span class="pctg tg">'+nc+' consultas</span>':'<span class="pctg tgo">Nuevo</span>')
       +(alg?'<span class="pctg tgr" style="margin-left:3px">! Alergia</span>':'')
       +'</div>';
   }).join(''));
 }
-function qSel(id){selPac=pat(id);renderSide();showPac(id);}
+function qSel(id){menuMovil(false);selPac=pat(id);renderSide();showPac(id);}
 
 /* NAV */
+function menuMovil(abrir){
+  var a=ge('fb-app');
+  var on=a.classList.toggle('menu-on',abrir);
+  ge('btnMenu').setAttribute('aria-expanded',on?'true':'false');
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')menuMovil(false);});
 function go(mod,btn){
+  menuMovil(false);
   curMod=mod;
   document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on');});
   if(btn)btn.classList.add('on');
@@ -623,15 +698,15 @@ function swTab(tid,pid,btn){
 function vitBox(c){
   if(!c||!c.ta)return '';
   var tv=parseInt(c.ta.split('/')[0]);
-  var ts=tv>140?['vbad','Alta']:tv>130?['vwarn','Elev']:['vok','OK'];
-  var os=parseInt(c.o2||'99')<94?['vbad','Baja']:parseInt(c.o2||'99')<96?['vwarn','Lim']:['vok','OK'];
+  var ts=tv>140?['vbad','Alta']:tv>130?['vwarn','Elev']:['vok',''];
+  var os=parseInt(c.o2||'99')<94?['vbad','Baja']:parseInt(c.o2||'99')<96?['vwarn','Lim']:['vok',''];
   var imc=c.pe&&c.ta2?(c.pe/Math.pow(c.ta2/100,2)).toFixed(1):null;
-  var is=!imc?['vok','--']:imc<18.5?['vwarn','Bajo']:imc<25?['vok','OK']:imc<30?['vwarn','Sobr']:['vbad','Obeso'];
+  var is=!imc?['vok','--']:imc<18.5?['vwarn','Bajo']:imc<25?['vok','']:imc<30?['vwarn','Sobr']:['vbad','Obeso'];
   return '<div class="vrow">'
     +'<div class="vb"><div class="vv">'+xe(c.ta)+'</div><div class="vl">TA</div><div class="vs '+ts[0]+'">'+ts[1]+'</div></div>'
-    +'<div class="vb"><div class="vv">'+(c.fc||'--')+'</div><div class="vl">FC</div><div class="vs vok">OK</div></div>'
-    +'<div class="vb"><div class="vv">'+(c.tp||'--')+'</div><div class="vl">Temp</div><div class="vs vok">OK</div></div>'
-    +'<div class="vb"><div class="vv">'+(c.o2?c.o2+'%':'--')+'</div><div class="vl">SpO2</div><div class="vs '+os[0]+'">'+os[1]+'</div></div>'
+    +'<div class="vb"><div class="vv">'+xe(c.fc||'--')+'</div><div class="vl">FC</div></div>'
+    +'<div class="vb"><div class="vv">'+xe(c.tp||'--')+'</div><div class="vl">Temp</div></div>'
+    +'<div class="vb"><div class="vv">'+(c.o2?xe(c.o2)+'%':'--')+'</div><div class="vl">SpO2</div><div class="vs '+os[0]+'">'+os[1]+'</div></div>'
     +'<div class="vb"><div class="vv">'+(imc||'--')+'</div><div class="vl">IMC</div><div class="vs '+is[0]+'">'+is[1]+'</div></div>'
     +'</div>'+(c.gl?'<div class="alert ai">Glicemia: <strong>'+xe(c.gl)+' mg/dL</strong></div>':'');
 }
@@ -681,7 +756,7 @@ function rDash(){
   var lh=LABS.slice(0,4).map(function(l){var p=pat(l.pid);var sc=l.est==='Resultado Disponible'?'tg':l.est==='En Proceso'?'tgo':'tgb';return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd)"><div><div style="font-size:12px;font-weight:600">'+xe(l.t)+'</div><div style="font-size:10px;color:var(--mu)">'+(p?xe(p.n)+' '+xe(p.a):'--')+' - '+fD(l.f)+'</div></div><span class="tag '+sc+'">'+xe(l.est)+'</span></div>';}).join('');
   var mnoms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   var curY=new Date().getFullYear();
-  var bars=mnoms.map(function(mn,i){var cnt=CONS.filter(function(c){var d=new Date(c.f);return d.getFullYear()===curY&&d.getMonth()===i;}).length;return[mn,cnt];});
+  var bars=mnoms.map(function(mn,i){var cnt=CONS.filter(function(c){var d=fLocal(c.f);return d.getFullYear()===curY&&d.getMonth()===i;}).length;return[mn,cnt];});
   var bh=bars.map(function(b){return '<div class="bc">'+(b[1]>0?'<div class="bval">'+b[1]+'</div>':'')+'<div class="bar bl" style="height:'+b[1]*9+'px'+(b[1]===0?';background:var(--bd)':'')+'">'+'</div><div class="blbl">'+b[0]+'</div></div>';}).join('');
   setMain(
     '<div class="mhdr"><div><div class="mtitle">Dashboard</div><div class="msub">Resumen del consultorio - '+fD(TODAY)+'</div></div></div>'
@@ -744,7 +819,27 @@ function buildCal(){
   }
   return h+'</div>';
 }
-function markCita(id){var c=CITAS.find(function(x){return x.id===id;});if(c){c.e='Completada';rAgenda();toast('Cita completada');}}
+/* Cambia un campo en la base y solo despues en pantalla */
+function actualizarCampo(col,reg,campo,valor,listo){
+  if(!reg||reg._ocupado)return;
+  if(!reg._fid){toast('El registro aun se esta guardando. Intente de nuevo.','err');return;}
+  reg._ocupado=true;
+  var cambio={};cambio[campo]=valor;
+  fbSave(col,cambio,reg._fid).then(function(fid){
+    delete reg._ocupado;
+    if(!fid)return; // fbSave ya mostro el error
+    reg[campo]=valor;listo();
+  });
+}
+function markCita(id){
+  var c=CITAS.find(function(x){return x.id===id;});
+  actualizarCampo('citas',c,'e','Completada',function(){
+    if(curMod==='agenda')rAgenda();
+    else if(curMod==='dash')rDash();
+    else if(curMod==='pacs'&&selPac)showPac(selPac.id);
+    toast('Cita completada');
+  });
+}
 function delCita(id){
   var c=CITAS.find(function(x){return x.id===id;});
   if(!c)return;
@@ -1128,7 +1223,10 @@ function rFac(){
     +'<div style="font-size:10px;color:var(--li);margin-top:8px">* Servicio exento de ITBMS (ej: consultas medicas - Ley Tributaria Panama)</div>'
     +'</div>');
 }
-function pagarFac(id){var f=FACS.find(function(x){return x.id===id;});if(f){f.est='Pagada';rFac();toast('Factura pagada');}}
+function pagarFac(id){
+  var f=FACS.find(function(x){return x.id===id;});
+  actualizarCampo('facturas',f,'est','Pagada',function(){if(curMod==='fac')rFac();toast('Factura pagada');});
+}
 
 function verFactura(id){
   var f=FACS.find(function(x){return x.id===id;});
@@ -1216,9 +1314,9 @@ function rEst(){
   var tHtml=Object.keys(byT).map(function(t){var n=byT[t],pct=Math.round(n/CONS.length*100);return '<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span>'+xe(t)+'</span><span style="font-weight:700">'+n+' ('+pct+'%)</span></div><div class="prg"><div class="pf" style="width:'+pct+'%"></div></div></div>';}).join('');
   var mnoms2=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   var curY2=new Date().getFullYear();
-  var b1=mnoms2.map(function(mn,i){var cnt=CONS.filter(function(c){var d=new Date(c.f);return d.getFullYear()===curY2&&d.getMonth()===i;}).length;return[mn,cnt];});
+  var b1=mnoms2.map(function(mn,i){var cnt=CONS.filter(function(c){var d=fLocal(c.f);return d.getFullYear()===curY2&&d.getMonth()===i;}).length;return[mn,cnt];});
   var bh1=b1.map(function(b){return '<div class="bc">'+(b[1]>0?'<div class="bval">'+b[1]+'</div>':'')+'<div class="bar bl" style="height:'+b[1]*8+'px'+(b[1]===0?';background:var(--bd)':'')+'">'+'</div><div class="blbl">'+b[0]+'</div></div>';}).join('');
-  var b2=mnoms2.map(function(mn,i){var tot=FACS.filter(function(f){var d=new Date(f.f);return d.getFullYear()===curY2&&d.getMonth()===i;}).reduce(function(s,f){return s+f.tot;},0);return[mn,Math.round(tot)];});
+  var b2=mnoms2.map(function(mn,i){var tot=FACS.filter(function(f){var d=fLocal(f.f);return d.getFullYear()===curY2&&d.getMonth()===i;}).reduce(function(s,f){return s+f.tot;},0);return[mn,Math.round(tot)];});
   var bh2=b2.map(function(b){return '<div class="bc">'+(b[1]>0?'<div class="bval" style="font-size:8px">$'+b[1]+'</div>':'')+'<div class="bar go" style="height:'+Math.min(Math.round(b[1]/5),90)+'px'+(b[1]===0?';background:var(--bd)':'')+'">'+'</div><div class="blbl">'+b[0]+'</div></div>';}).join('');
   setMain('<div class="mhdr"><div><div class="mtitle">Estadisticas</div><div class="msub">Analisis del consultorio</div></div></div><div class="mcont"><div class="g4" style="margin-bottom:14px"><div class="stat"><div class="sv" style="color:var(--gr)">'+PACS.length+'</div><div class="sl">Total Pacientes</div></div><div class="stat"><div class="sv" style="color:var(--bl2)">'+CONS.length+'</div><div class="sl">Consultas</div></div><div class="stat"><div class="sv" style="color:var(--go2)">'+RXS.length+'</div><div class="sl">Recetas</div></div><div class="stat"><div class="sv" style="color:var(--gr)">$'+rev.toFixed(0)+'</div><div class="sl">Ingresos</div></div></div><div class="g2" style="margin-bottom:14px"><div class="card"><div class="ct">Distribucion por Sexo</div><div style="display:flex;gap:18px;justify-content:center;padding:10px 0"><div style="text-align:center"><div style="font-size:26px;font-family:Playfair Display,serif;font-weight:700;color:var(--bl2)">'+sM+'</div><div style="font-size:10px;color:var(--mu)">Masculino</div><div style="font-size:10px;font-weight:700;color:var(--bl2)">'+Math.round(sM/PACS.length*100)+'%</div></div><div style="width:1px;background:var(--bd)"></div><div style="text-align:center"><div style="font-size:26px;font-family:Playfair Display,serif;font-weight:700;color:var(--gr)">'+sF+'</div><div style="font-size:10px;color:var(--mu)">Femenino</div><div style="font-size:10px;font-weight:700;color:var(--gr)">'+Math.round(sF/PACS.length*100)+'%</div></div></div><div class="prg" style="margin-bottom:4px"><div class="pf bl" style="width:'+Math.round(sM/PACS.length*100)+'%"></div></div><div class="prg"><div class="pf" style="width:'+Math.round(sF/PACS.length*100)+'%"></div></div></div><div class="card"><div class="ct">Tipos de Consulta</div>'+tHtml+'</div></div><div class="g2"><div class="card"><div class="ct">Consultas por Mes</div><div class="barchart">'+bh1+'</div></div><div class="card"><div class="ct">Ingresos por Mes</div><div class="barchart">'+bh2+'</div></div></div></div>');
 }
@@ -1273,70 +1371,112 @@ function updateHdrNom(){
 }
 
 /* SAVE ACTIONS */
+var guardando={};
+/* Guarda un registro nuevo. Solo lo muestra y cierra el formulario cuando la base lo confirma;
+   si falla, el formulario queda abierto con lo escrito. */
+async function guardarNuevo(col,obj,mo,listo,prefijo){
+  if(guardando[mo]){toast('Ya se esta guardando, espere...');return;}
+  guardando[mo]=true;
+  var cu=window._currentUser;
+  var aviso=setTimeout(function(){toast('Sin respuesta del servidor. Revise su conexion y no cierre la pagina.','err');},8000);
+  try{
+    if(prefijo)obj.num=await siguienteNumero(col,prefijo);
+    var fid=await fbSave(col,obj);
+    if(!fid)return; // fbSave ya mostro el error
+    if(window._currentUser!==cu)return; // cerro sesion mientras guardaba
+    obj._fid=fid;
+    limpiarMo(mo);closeMo(mo);
+    listo();
+  }catch(e){
+    toast('No se pudo guardar: '+e.message,'err');
+  }finally{
+    clearTimeout(aviso);guardando[mo]=false;
+  }
+}
+/* Siguiente numero del ano segun lo que ya hay en la base.
+   Si dos personas guardan en el mismo instante aun podrian coincidir:
+   para numeracion legal hace falta un contador en el servidor. */
+async function siguienteNumero(col,prefijo){
+  var base=prefijo+'-'+new Date().getFullYear()+'-',max=0;
+  var snap=await window._fs.getDocs(window._fs.collection(window._db,col));
+  snap.forEach(function(d){
+    var num=String(d.data().num||'');
+    if(num.indexOf(base)===0)max=Math.max(max,parseInt(num.slice(base.length),10)||0);
+  });
+  return base+String(max+1).padStart(3,'0');
+}
 function savePac(){
   var n=gv('np-n').trim(),a=gv('np-a').trim();
   if(!n||!a){toast('Nombre y apellido requeridos','err');return;}
   var obj={id:Date.now(),n:n,a:a,ced:gv('np-ced'),dob:gv('np-dob'),sex:gv('np-sex'),tel:gv('np-tel'),em:gv('np-em'),sg:gv('np-sg'),ec:gv('np-ec'),ocu:gv('np-ocu'),seg:gv('np-seg'),pol:gv('np-pol'),dir:gv('np-dir'),emg:gv('np-emg'),alg:gv('np-alg')||'Ninguna conocida',ant:gv('np-ant'),antf:gv('np-antf')};
-  PACS.unshift(obj);
-  if(window._db){fbSave('pacientes',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  fillSel();closeMo('moPac');renderSide();
-  if(curMod==='pacs')rPacs();
-  toast('Paciente registrado');
+  guardarNuevo('pacientes',obj,'moPac',function(){
+    PACS.unshift(obj);
+    fillSel();renderSide();
+    if(curMod==='pacs')rPacs();
+    else if(curMod==='dash')rDash();
+    else if(curMod==='rxdigital')rxdPacientes();
+    toast('Paciente registrado');
+  });
 }
 function saveCons(){
   var pid=parseInt(gv('nc-p')),m=gv('nc-m').trim();
+  if(!pid){toast('Seleccione un paciente','err');return;}
   if(!m){toast('El motivo es requerido','err');return;}
   var cu=window._currentUser;
   var obj={id:Date.now(),pid:pid,f:gv('nc-f')||TODAY,t:gv('nc-t'),m:m,ta:gv('nc-ta'),fc:gv('nc-fc'),tp:gv('nc-tp'),o2:gv('nc-o2'),gl:gv('nc-gl'),pe:gv('nc-pe'),ta2:gv('nc-ta2'),fr:gv('nc-fr'),pa:gv('nc-pa'),an:gv('nc-an'),ex:gv('nc-ex'),dx:gv('nc-dx')||'Sin diagnostico',es:gv('nc-es'),pl:gv('nc-pl'),px:gv('nc-px'),ob:gv('nc-ob'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  CONS.push(obj);
-  if(window._db){fbSave('consultas',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  closeMo('moCons');renderSide();badges();
-  if(selPac&&selPac.id===pid)showPac(pid);
-  else if(curMod==='cons')rCons();
-  else if(curMod==='dash')rDash();
-  toast('Consulta registrada');
+  guardarNuevo('consultas',obj,'moCons',function(){
+    CONS.push(obj);renderSide();badges();
+    if(curMod==='pacs'&&selPac&&selPac.id===pid)showPac(pid);
+    else if(curMod==='cons')rCons();
+    else if(curMod==='dash')rDash();
+    toast('Consulta registrada');
+  });
 }
 function saveCita(){
   var pid=parseInt(gv('ci-p')),f=gv('ci-f'),h=gv('ci-h');
+  if(!pid){toast('Seleccione un paciente','err');return;}
   if(!f||!h){toast('Fecha y hora requeridas','err');return;}
   var cu=window._currentUser;
   var obj={id:Date.now(),pid:pid,f:f,h:h,t:gv('ci-t'),d:gv('ci-d'),n:gv('ci-n'),e:gv('ci-e'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  CITAS.push(obj);
-  if(window._db){fbSave('citas',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  closeMo('moCita');badges();
-  if(curMod==='agenda')rAgenda();
-  else if(curMod==='dash')rDash();
-  toast('Cita agendada');
+  guardarNuevo('citas',obj,'moCita',function(){
+    CITAS.push(obj);badges();
+    if(curMod==='pacs'&&selPac&&selPac.id===pid)showPac(pid);
+    else if(curMod==='agenda')rAgenda();
+    else if(curMod==='dash')rDash();
+    toast('Cita agendada');
+  });
 }
 function saveRx(){
   var pid=parseInt(gv('rx-p'));
+  if(!pid){toast('Seleccione un paciente','err');return;}
   var meds=[];
   document.querySelectorAll('#rxmeds .mrw').forEach(function(row){var n=row.querySelector('.rn').value.trim();if(n)meds.push({n:n,d:row.querySelector('.rd').value,i:row.querySelector('.ri').value,di:row.querySelector('.rdi').value});});
   if(!meds.length){toast('Agregue al menos un medicamento','err');return;}
-  var num='RX-'+new Date().getFullYear()+'-'+String(rxN++).padStart(3,'0');
   var cu=window._currentUser;
-  var obj={id:Date.now(),pid:pid,f:gv('rx-f')||TODAY,num:num,dx:gv('rx-dx')||'--',meds:meds,ind:gv('rx-ind'),obs:gv('rx-obs'),vd:gv('rx-vd'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  RXS.push(obj);
-  if(window._db){fbSave('recetas',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  var rn=ge('rx-num');if(rn)rn.value='RX-'+new Date().getFullYear()+'-'+String(rxN).padStart(3,'0');
-  closeMo('moRx');
-  if(selPac&&selPac.id===pid)showPac(pid);
-  else if(curMod==='rxs')rRxs();
-  toast('Receta emitida: '+num);
+  var obj={id:Date.now(),pid:pid,f:gv('rx-f')||TODAY,num:'',dx:gv('rx-dx')||'--',meds:meds,ind:gv('rx-ind'),obs:gv('rx-obs'),vd:gv('rx-vd'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
+  guardarNuevo('recetas',obj,'moRx',function(){
+    RXS.push(obj);
+    if(curMod==='pacs'&&selPac&&selPac.id===pid)showPac(pid);
+    else if(curMod==='rxs')rRxs();
+    toast('Receta emitida: '+obj.num);
+  },'RX');
 }
 function saveLab(){
   var pid=parseInt(gv('lb-p'));
+  if(!pid){toast('Seleccione un paciente','err');return;}
   var cu=window._currentUser;
   var obj={id:Date.now(),pid:pid,f:gv('lb-f')||TODAY,t:gv('lb-t'),ind:gv('lb-ind'),est:gv('lb-est'),res:gv('lb-res'),int:gv('lb-int'),createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  LABS.push(obj);
-  if(window._db){fbSave('laboratorio',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  closeMo('moLab');badges();
-  if(selPac&&selPac.id===pid)showPac(pid);
-  else if(curMod==='lab')rLab();
-  toast('Examen registrado');
+  guardarNuevo('laboratorio',obj,'moLab',function(){
+    LABS.push(obj);badges();
+    if(curMod==='pacs'&&selPac&&selPac.id===pid)showPac(pid);
+    else if(curMod==='lab')rLab();
+    else if(curMod==='dash')rDash();
+    toast('Examen registrado');
+  });
 }
 function saveFac(){
   var pid=parseInt(gv('fc-p'));
+  if(!pid){toast('Seleccione un paciente','err');return;}
   var items=[];
   document.querySelectorAll('#facitems .mrw').forEach(function(row){
     var d=row.querySelector('.fd').value.trim();
@@ -1352,14 +1492,14 @@ function saveFac(){
   var examt=items.filter(function(i){return i.ex;}).reduce(function(s,i){return s+i.p*i.q;},0);
   var base=sub-examt;
   var tax=base*0.07,tot=sub+tax;
-  var num='FAC-'+new Date().getFullYear()+'-'+String(facN++).padStart(3,'0');
   var cu=window._currentUser;
-  var obj={id:Date.now(),pid:pid,f:gv('fc-f')||TODAY,num:num,mp:gv('fc-mp'),items:items,sub:sub,examt:examt,base:base,tax:tax,tot:tot,n:gv('fc-n'),est:'Pendiente',createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
-  FACS.push(obj);
-  if(window._db){fbSave('facturas',obj).then(function(fid){if(fid)obj._fid=fid;});}
-  closeMo('moFac');
-  if(curMod==='fac')rFac();
-  toast('Factura '+num+' - $'+tot.toFixed(2));
+  var obj={id:Date.now(),pid:pid,f:gv('fc-f')||TODAY,num:'',mp:gv('fc-mp'),items:items,sub:sub,examt:examt,base:base,tax:tax,tot:tot,n:gv('fc-n'),est:'Pendiente',createdBy:cu?cu.uid:'',createdByName:CFG.doc||'',createdAt:Date.now()};
+  guardarNuevo('facturas',obj,'moFac',function(){
+    FACS.push(obj);
+    if(curMod==='fac')rFac();
+    else if(curMod==='dash')rDash();
+    toast('Factura '+obj.num+' - $'+tot.toFixed(2));
+  },'FAC');
 }
 
 /* MED/FAC ROWS */
@@ -1387,10 +1527,10 @@ function calcFac(){
 }
 
 /* SHORTCUTS */
-function openConsFor(pid){var e=ge('nc-p');if(e)e.value=pid;openMo('moCons');}
-function openRxFor(pid){RXD.pid=pid;selPac=pat(pid);renderSide();go('rxdigital',document.querySelector('.ni[onclick*="rxdigital"]'));}
-function openLabFor(pid){var e=ge('lb-p');if(e)e.value=pid;openMo('moLab');}
-function openCitaFor(pid){var e=ge('ci-p');if(e)e.value=pid;openMo('moCita');}
+function openConsFor(pid){abrirPara('moCons','nc-p',pid);}
+function openRxFor(pid){selPac=pat(pid);renderSide();go('rxdigital',document.querySelector('.ni[onclick*="rxdigital"]'));}
+function openLabFor(pid){abrirPara('moLab','lb-p',pid);}
+function openCitaFor(pid){abrirPara('moCita','ci-p',pid);}
 
 /* ═══════════════════════════════════════════════════════
    RxDIGITAL MODULE — Generador de Recetas con PDF
@@ -1416,18 +1556,26 @@ var RXD_FREQ_LABELS = {'1':'1 vez/dia','2':'c/12h','3':'c/8h','4':'c/6h','6':'c/
 /* Route */
 function rRxDigital(){
   curMod='rxdigital';
-  RXD.pid = selPac ? selPac.id : (PACS[0]?PACS[0].id:null);
+  var pid=selPac?selPac.id:null;
+  if(RXD.pid!==pid)rxdVaciar();
+  RXD.pid=pid;
   rxdRender();
 }
+/* Una receta pertenece a un solo paciente: al cambiarlo se empieza de cero */
+function rxdVaciar(){RXD.meds=[];RXD.ctr=0;}
+function rxdOpciones(){
+  return '<option value="">-- Seleccione paciente --</option>'+PACS.map(function(px){
+    return '<option value="'+px.id+'"'+(px.id===RXD.pid?' selected':'')+'>'+xe(px.n)+' '+xe(px.a)+'</option>';
+  }).join('');
+}
+function rxdPacientes(){var e=ge('rxd-pac');if(e)e.innerHTML=rxdOpciones();}
 
 function rxdRender(){
   var p = RXD.pid ? pat(RXD.pid) : null;
   var algWarn = p && p.alg && p.alg !== 'Ninguna conocida'
     ? '<div class="rxd-alg" id="rxd-alg-warn" style="display:block">&#9888; <strong>ALERGIAS:</strong> '+xe(p.alg)+'</div>' : '';
 
-  var pacOptions = PACS.map(function(px){
-    return '<option value="'+px.id+'"'+(px.id===RXD.pid?' selected':'')+'>'+xe(px.n)+' '+xe(px.a)+'</option>';
-  }).join('');
+  var pacOptions = rxdOpciones();
 
   setMain(
     '<div class="mhdr"><div><div class="mtitle">RxDigital — Generador de Recetas</div>'
@@ -1445,7 +1593,7 @@ function rxdRender(){
     +'<div class="rxd-body">'+algWarn
     +'<div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end">'
     +'<div class="rxd-fg"><label class="rxd-label">Paciente</label>'
-    +'<select style="font-size:11px" onchange="rxdSetPac(parseInt(this.value))">'+pacOptions+'</select></div>'
+    +'<select id="rxd-pac" style="font-size:11px" onchange="rxdSetPac(parseInt(this.value)||null)">'+pacOptions+'</select></div>'
     +'<div class="rxd-fg"><label class="rxd-label">Fecha</label>'
     +'<input type="date" id="rxd-date" style="font-size:11px;width:140px"></div>'
     +'</div>'
@@ -1515,7 +1663,10 @@ function rxdRender(){
 }
 
 function rxdSetPac(id){
-  RXD.pid=id; selPac=pat(id); renderSide(); rxdRender();
+  if(id===RXD.pid)return;
+  if(RXD.meds.length&&!confirm('Al cambiar de paciente se vaciara la receta actual. Continuar?')){rxdPacientes();return;}
+  rxdVaciar();
+  RXD.pid=id; selPac=pat(id)||null; renderSide(); rxdRender();
 }
 
 /* ── Drug DB (subset, sorted) ── */
@@ -1837,7 +1988,7 @@ function rxdUpdatePreview(){
     +'</div>';
   if(p){
     html+='<div style="margin-bottom:5px;font-size:10px;color:var(--tx)">'
-      +'<strong>'+xe(p.n)+' '+xe(p.a)+'</strong> &bull; '+xe(p.ced)+(dt?' &bull; '+fmtD(dt):'')+'</div>';
+      +'<strong>'+xe(p.n)+' '+xe(p.a)+'</strong> &bull; '+xe(p.ced)+(dt?' &bull; '+fD(dt):'')+'</div>';
   }
   if(dx)html+='<div style="font-size:9px;color:var(--gr);margin-bottom:5px">Dx: '+xe(dx)+'</div>';
   var filled=RXD.meds.filter(function(m){return m.n;});
@@ -1909,7 +2060,7 @@ function rxdGeneratePDF(){
   /* Date */
   doc.setFillColor('#f0f7ff');doc.roundedRect(W-mr-60,y-6,60,10,2,2,'F');
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor('#1b6ca8');
-  doc.text('Fecha: '+(dt?fmtD(dt):'____/____/________'),W-mr-55,y);
+  doc.text('Fecha: '+(dt?fD(dt):'____/____/________'),W-mr-55,y);
   y+=6;
 
   /* Patient box */
@@ -2048,7 +2199,16 @@ function fbErrMsg(code){
   return m[code]||code;
 }
 function fbLogout(){
-  if(confirm('¿Cerrar sesión?'))window._signOut();
+  if(!confirm('¿Cerrar sesión?'))return;
+  window._signOut().then(function(){
+    // Nada del usuario anterior debe quedar en la pagina para el siguiente
+    PACS=[];CONS=[];RXS=[];CITAS=[];LABS=[];FACS=[];AUDIT_LOG=[];
+    selPac=null;RXD.pid=null;rxdVaciar();curMod='dash';
+    ['moPac','moCons','moCita','moRx','moLab','moFac'].forEach(cancelMo);
+    closeMo('moPrintFac');sh('printFacContent','');
+    ge('fb-pass').value='';ge('ss').value='';
+    fillSel();renderSide();badges();setMain('');
+  });
 }
 
 /* ═══════════ FIREBASE FIRESTORE CRUD ═══════════ */
@@ -2130,9 +2290,9 @@ async function fbSave(col, data, fid){
 
 /* ═══════════ INIT ═══════════ */
 (function(){
-  var vd=new Date();vd.setDate(vd.getDate()+30);var vds=vd.toISOString().split('T')[0];
+  var vd=new Date();vd.setDate(vd.getDate()+30);var vds=isoLocal(vd);
   ['nc-f','ci-f','rx-f','lb-f','fc-f'].forEach(function(id){var e=ge(id);if(e)e.value=TODAY;});
-  var rn=ge('rx-num');if(rn)rn.value='RX-2026-00'+rxN;
+  var rn=ge('rx-num');if(rn)rn.value='Se asigna al guardar';
   var rv=ge('rx-vd');if(rv)rv.value=vds;
   // Los datos se cargan desde Firebase al hacer login
   // Si no hay Firebase disponible aún, renderizar vacío
